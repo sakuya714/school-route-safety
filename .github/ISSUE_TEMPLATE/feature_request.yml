@@ -1,0 +1,17 @@
+name: 機能追加・タスク
+description: 実装したい機能や作業をタスクとして登録する
+title: "[task] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 何を作る／やる？
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: なぜ必要？（発表資料のどの機能に対応するかなど）
+    validations:
+      required: false

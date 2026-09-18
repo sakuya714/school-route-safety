@@ -1,0 +1,25 @@
+name: 不具合報告
+description: 動かない・おかしい挙動を報告する
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 何が起きた？
+      description: 見たままでOK
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本当はどうなってほしい？
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: どう操作したら起きたか（わかる範囲でOK）
+    validations:
+      required: false
