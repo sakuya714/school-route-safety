@@ -24,8 +24,9 @@
 | 地図 | Leaflet + OpenStreetMap | 完全無料・APIキー登録不要。Google Maps JavaScript APIはキー発行に請求先アカウント（クレジットカード）登録が必須なので避けた |
 | データベース | Firebase Firestore | 危険地点・投稿の保存。無料枠（Sparkプラン）でカード登録不要 |
 | ログイン | Firebase Authentication | 一般ユーザー・学校などの認証。無料枠でカード登録不要 |
-| 写真保存 | Firebase Storage | ⚠️ 2026年2月以降、新規プロジェクトはCloud Storageの利用にBlazeプラン（従量課金プラン）への切り替え＝クレジットカード登録が必須になった（[公式FAQ](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024)）。無料枠内（月5GB保存・100GB配信）に収めれば請求は¥0だが、**カード登録自体は避けられない**。写真投稿機能を使うかはチームで要相談（後回しにする／別の無料ストレージを使う案もあり） |
 | 公開 | Firebase Hosting | 無料枠でカード登録不要。GitHubと連携すればpushで自動デプロイも可能 |
+
+**写真投稿機能は今回のMVPには含めない（2026-09-18決定）。** 前期末発表資料の機能一覧（危険地点投稿・学校向け安全管理・可視化）にも写真投稿は含まれていない。Firebase Storageは2026年2月以降、新規プロジェクトでの利用にBlazeプラン（従量課金プラン＝クレジットカード登録）が必須になった（[公式FAQ](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024)）ため、「授業なので費用・カード登録は避ける」方針とは合わない。写真機能が本当に必要になったら、そのときに改めて検討する（Firebaseをブレイズ化する／カード登録不要な別サービスに分ける、など）。
 
 ## 開発を始める（Gitに初めて触る人向け）
 
