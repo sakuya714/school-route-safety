@@ -14,17 +14,18 @@
 
 詳細は前期末発表資料参照。
 
-## 技術スタック（提案・要チーム確認）
+## 技術スタック
 
-授業なので費用がかからない構成を選んでいる。ここはまだ仮決めなので、チームで話して変えたければ変えてOK。
+チームメンバーが調べてくれた構成をベースに決定。全員Web開発初心者なので、ビルドツール不要の素のHTML/CSS/JSを軸にしている。
 
-| 用途 | 候補 | 理由 |
+| 用途 | 使うもの | 理由 |
 |---|---|---|
-| フロントエンド | Next.js (React) | 無料でVercelにそのままデプロイできる。チュートリアルが豊富 |
-| スタイリング | Tailwind CSS | クラス名だけで書けて初心者でも扱いやすい |
-| 地図 | Leaflet + OpenStreetMap | 完全無料。Google Mapsはキー発行・従量課金の設定が要るので避けた |
-| DB・認証 | Supabase（無料枠） | Postgres＋認証がセットで使える。管理画面でテーブルをGUIで確認できる |
-| ホスティング | Vercel（無料枠） | GitHubと連携すればpushするだけで自動デプロイされる |
+| 画面 | HTML / CSS / JavaScript（素のまま、フレームワークなし） | ビルド設定やJSXなどの概念が要らず、初めてでもすぐ書ける |
+| 地図 | Leaflet + OpenStreetMap | 完全無料・APIキー登録不要。Google Maps JavaScript APIはキー発行に請求先アカウント（クレジットカード）登録が必須なので避けた |
+| データベース | Firebase Firestore | 危険地点・投稿の保存。無料枠（Sparkプラン）でカード登録不要 |
+| ログイン | Firebase Authentication | 一般ユーザー・学校などの認証。無料枠でカード登録不要 |
+| 写真保存 | Firebase Storage | ⚠️ 2026年2月以降、新規プロジェクトはCloud Storageの利用にBlazeプラン（従量課金プラン）への切り替え＝クレジットカード登録が必須になった（[公式FAQ](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024)）。無料枠内（月5GB保存・100GB配信）に収めれば請求は¥0だが、**カード登録自体は避けられない**。写真投稿機能を使うかはチームで要相談（後回しにする／別の無料ストレージを使う案もあり） |
+| 公開 | Firebase Hosting | 無料枠でカード登録不要。GitHubと連携すればpushで自動デプロイも可能 |
 
 ## 開発を始める（Gitに初めて触る人向け）
 
