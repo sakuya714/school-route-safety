@@ -9,9 +9,17 @@ body:
       label: 何を作る／やる？
     validations:
       required: true
-  - type: textarea
-    id: why
+  - type: input
+    id: requirement
     attributes:
-      label: なぜ必要？（発表資料のどの機能に対応するかなど）
+      label: 要件定義書の該当箇所
+      description: 例）FR-04 危険地点投稿、10.2 スマートフォン。要件定義書にない機能は、先に要件定義書を更新してから登録する
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了条件
+      description: 何ができたら完了か（要件定義書の完了条件・受け入れテストを参考に）
     validations:
       required: false
