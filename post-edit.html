@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>投稿編集 | まもるーと</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <main class="main">
+    <div class="placeholder">
+      <h1>投稿編集ページ</h1>
+      <p>（仮）ここに自分の投稿の編集フォームを作る。要件定義書 9.6 / FR-10</p>
+      <p>編集中の投稿ID：<span id="post-id"></span></p>
+      <script>
+        const postId = new URLSearchParams(location.search).get("id");
+        document.getElementById("post-id").textContent = postId;
+      </script>
+    </div>
+  </main>
+
+  <!-- 共通の読み込み（順番を変えないこと） -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/danger.js"></script>
+  <script src="js/nav.js"></script>
+  <!-- ログインが必要なページ：未ログインなら login.html へ -->
+  <script>
+    requireLogin();
+  </script>
+</body>
+</html>

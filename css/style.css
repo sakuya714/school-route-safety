@@ -1,0 +1,435 @@
+/* =========================================================
+   まもるーと 共通スタイル
+   ・色は下の :root にまとめてある。色を使うときは var(--色の名前) で書く
+     例）color: var(--color-text);
+     ライト／ダークで色が自動で切り替わるので、#ffffff などを直接書かないこと
+   ・スマホ向けを基本に書き、画面幅 768px 以上（PC・タブレット横）だけ上書きする
+   ・見た目とサイドバーの動きは notebook-hub をもとにしている
+   （要件定義書「16. デザイン要件」「17. NFR-01 レスポンシブ」）
+   ========================================================= */
+
+/* フォント（Google Fonts）：M PLUS Rounded 1c（丸みのある明るいゴシック）。アプリ名は一番太い 800 */
+@import url("https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap");
+
+/* ---------- 色：ライトモード（要件定義書 16.2） ---------- */
+:root {
+  --color-background: #ffffff; /* ページの背景 */
+  --color-surface: #ffffff; /* カードなどの背景 */
+  --color-panel: #f7f8fa; /* サイドバー・ナビの背景 */
+  --color-text: #2b2b2b; /* 文字 */
+  --color-text-sub: #6b7280; /* 薄い文字（選ばれていないナビなど） */
+  --color-primary: #3b9be0; /* 水色（投稿ボタンなどのアクセント。上に置くのは白いアイコン） */
+  --color-primary-deep: #1f78c1; /* 濃い水色（白文字のボタン） */
+  --color-primary-text: #1f78c1; /* 水色の文字（選択中のナビなど） */
+  --color-primary-light: #eaf5fd; /* ごく薄い水色（選択中の背景） */
+  --color-border: #e3e8ee; /* 線 */
+  --color-hover: rgba(0, 0, 0, 0.04); /* マウスを乗せたときの背景 */
+
+  /* 危険度の色（ライト・ダーク共通。アクセントの水色とは分ける）。JSでは js/danger.js を使う */
+  --color-danger-high: #e85b5b;
+  --color-danger-medium: #f4b942;
+  --color-danger-low: #5bae72;
+
+  /* 文字 */
+  --font-body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans",
+    "Noto Sans JP", "Yu Gothic", sans-serif;
+
+  /* ナビの大きさ */
+  --topbar-height: 56px;
+  --bottom-nav-height: 64px;
+  --rail-width: 64px; /* PCサイドバー：たたんだとき */
+  --sidebar-width: 240px; /* PCサイドバー：広げたとき */
+
+  color-scheme: light;
+}
+
+/* ---------- 色：ダークモード（<html data-theme="dark"> のとき。js/theme.js が付ける） ---------- */
+:root[data-theme="dark"] {
+  --color-background: #262624;
+  --color-surface: #2d2d2a;
+  --color-panel: #1f1e1d;
+  --color-text: #f0eee6;
+  --color-text-sub: #8f8d84;
+  --color-primary: #3b9be0;
+  --color-primary-deep: #1f78c1;
+  --color-primary-text: #7cc0f0;
+  --color-primary-light: rgba(124, 192, 240, 0.14);
+  --color-border: #3c3b36;
+  --color-hover: rgba(255, 255, 255, 0.05);
+
+  color-scheme: dark;
+}
+
+/* ---------- 全体 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "palt" 1; /* 日本語の字間を詰めて読みやすくする */
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* hidden を付けた要素は必ず隠す */
+[hidden] {
+  display: none !important;
+}
+
+/* ページの中身。ナビに隠れないよう上下に余白をとる */
+.main {
+  padding: calc(var(--topbar-height) + 16px) 16px
+    calc(var(--bottom-nav-height) + 24px);
+}
+
+/* アプリ名 */
+.app-name {
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ログインボタン（未ログイン時だけ表示） */
+.login-button {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--color-primary-deep);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* ログアウトボタン（ログイン中だけ表示）。ログインより控えめに枠線だけ */
+.logout-button {
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-sub);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* ---------- スマホ：上部バー ---------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: var(--topbar-height);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* テーマ切替ボタン（スマホ）：ライトのときは月、ダークのときは太陽を出す */
+.theme-toggle {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.theme-toggle .icon-sun,
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+/* ---------- スマホ：下部ナビ ---------- */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: var(--bottom-nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--color-background);
+  border-top: 1px solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom); /* iPhoneの下のバーに重ならないように */
+}
+
+.bottom-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 72px;
+  padding: 6px 0;
+  font-size: 12px;
+  color: var(--color-text-sub);
+  text-decoration: none;
+}
+
+.bottom-nav-link.is-active {
+  color: var(--color-primary-text);
+  font-weight: 700;
+}
+
+/* 真ん中の投稿ボタン：水色の丸、ほかより一回り大きく（要件定義書 16.4） */
+.bottom-nav-post {
+  width: 60px;
+  height: 60px;
+  margin-top: -24px; /* ナビから少し飛び出させる */
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.bottom-nav-post.is-active {
+  background: var(--color-primary-deep);
+}
+
+/* ---------- PC：左サイドバー（スマホでは隠す） ---------- */
+.sidebar {
+  display: none;
+}
+
+/* ---------- 画面幅 768px 以上（PC）だけ上書き ---------- */
+@media (min-width: 768px) {
+  .topbar,
+  .bottom-nav {
+    display: none;
+  }
+
+  /* ふだんは細い（≡とアイコンだけ） */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    width: var(--rail-width);
+    padding: 10px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow: hidden;
+    background: var(--color-panel);
+    border-right: 1px solid var(--color-border);
+  }
+
+  /* 広げたとき（<html class="sidebar-open">。js/nav.js が付け外しする） */
+  .sidebar-open .sidebar {
+    width: var(--sidebar-width);
+  }
+
+  /* 広げたときだけ見せる部分（名前・ログイン・テーマ切替） */
+  :root:not(.sidebar-open) .sidebar-label {
+    display: none;
+  }
+
+  /* 本文はサイドバーの幅ぶん右にずらす。広げるとそのぶん縮む */
+  .main {
+    margin-left: var(--rail-width);
+    padding: 40px 32px;
+  }
+
+  .sidebar-open .main {
+    margin-left: var(--sidebar-width);
+  }
+
+  /* 開け閉めのアニメーション（読み込んだ直後は動かさない） */
+  .ready .sidebar {
+    transition: width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .ready .main {
+    transition: margin-left 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sidebar-head {
+    height: 44px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ハンバーガー（三本線） */
+  .menu-button {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .menu-button span {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--color-text-sub);
+  }
+
+  .menu-button:hover {
+    background: var(--color-hover);
+  }
+
+  .menu-button:hover span {
+    background: var(--color-text);
+  }
+
+  .sidebar-link {
+    height: 44px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 10px;
+    color: var(--color-text-sub);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* アイコンの大きさをそろえる（＋だけ下部ナビ用に大きく作ってあるため） */
+  .sidebar-link svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+
+  .sidebar-link:hover {
+    background: var(--color-hover);
+    color: var(--color-text);
+  }
+
+  .sidebar-link.is-active {
+    background: var(--color-primary-light);
+    color: var(--color-primary-text);
+    font-weight: 700;
+  }
+
+  /* サイドバーの一番下：ログイン・テーマ切替 */
+  .sidebar-foot {
+    margin-top: auto;
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .theme-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--color-text-sub);
+    white-space: nowrap;
+  }
+
+  /* ライト／ダークの切替ボタン */
+  .theme-seg {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-background);
+  }
+
+  .theme-seg button {
+    padding: 4px 13px;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-text-sub);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .theme-seg button[aria-pressed="true"] {
+    background: var(--color-primary-deep);
+    color: #ffffff;
+    font-weight: 700;
+  }
+}
+
+/* 動きを減らす設定の人にはアニメーションしない */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ---------- 仮ページ用（各ページを作り始めたら消してよい） ---------- */
+.placeholder {
+  max-width: 640px;
+  padding: 24px;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: 16px;
+}
+
+.placeholder h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.placeholder ul {
+  padding-left: 20px;
+}
