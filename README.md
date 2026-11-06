@@ -44,7 +44,9 @@ mypage.html       マイページ
 settings.html     設定
 css/
   style.css       色・ナビなど全ページ共通の見た目
+  pages/          ページ専用の見た目（必要なときだけ。例：post-new.css）
 js/
+  pages/          ページ専用の動き（例：post-new.js）
   config.js       Supabase の接続先（URL と Publishable key）
   supabase.js     Supabase への接続と、ログイン状態を調べる関数
   danger.js       危険度（高・中・低）の表示名と色
@@ -71,7 +73,7 @@ js/
 ## ページを作るときのルール
 
 1. **自分の担当ページのHTML（例：`post-new.html`）を書く。** 仮の `<div class="placeholder">` は消して中身に置き換える。末尾の共通 `<script>` 5行と `<head>` はそのまま残す
-2. **そのページだけで使うJSは `js/pages/ページ名.js`、CSSは `css/pages/ページ名.css` に書く**（例：`js/pages/post-new.js`）。必要になったら作ればよく、無理に作らなくていい。読み込みは、共通の `<script>` の**あと**に1行足す
+2. **そのページだけで使うJSは `js/pages/ページ名.js`、CSSは `css/pages/ページ名.css` に書く**（例：`js/pages/post-new.js`）。フォルダはもうあるので、中にファイルを作るだけ（それぞれの README に早見表あり）。CSS は必要なときだけでいい。読み込みは、共通の `<script>` の**あと**に1行足す
 
    ```html
    <link rel="stylesheet" href="css/pages/post-new.css">   <!-- <head> の css/style.css の下 -->
