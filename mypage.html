@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>マイページ | まもるーと</title>
+  <link rel="stylesheet" href="css/style.css">
+  <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="mypage">
+  <main class="main">
+    <div class="placeholder">
+      <h1>マイページ</h1>
+      <p>（仮）ここにプロフィール・自分の投稿・いいねした投稿を作る。要件定義書 9.7 / FR-09</p>
+      <ul>
+        <li><a href="settings.html">設定へ</a></li>
+        <li>ログアウトボタン（未実装。FR-03）</li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- 共通の読み込み（順番を変えないこと） -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/danger.js"></script>
+  <script src="js/nav.js"></script>
+  <!-- ログインが必要なページ：未ログインなら login.html へ -->
+  <script>
+    requireLogin();
+  </script>
+</body>
+</html>
