@@ -1,20 +1,29 @@
 # まもるーと（通学路危険地点共有システム）
 
 近畿大学情報学部 社会情報学実習2、チーム1f（與倉貫・吉村亮介・神前結仁・井上朔冶）の開発リポジトリ。
-
 尼崎市を中心とした通学路の危険地点・ヒヤリハットを投稿し、地図上で共有するWebアプリ。
 
-## 仕様
+**読むのはこの README と [`要件定義書.md`](./要件定義書.md) の2つだけでいい。**
+やり方はこの README、何を作るか（機能・画面・データ・デザイン・完成条件）は要件定義書に書いてある。
+食い違ったら要件定義書が正しい。書いていない機能は追加せず、変えたいときは先にチームで話して要件定義書を直す。
 
-**[`要件定義書.md`](./要件定義書.md) が最優先の仕様書。** 作る機能・画面・データ・デザイン・完成条件はすべてここに書いてある。書いていない機能は追加しない。仕様を変えるときは、先に要件定義書を更新してから実装する。
+## 目次
 
-## 技術スタック
+1. [最初にやること](#1-最初にやること)
+2. [作業の流れ](#2-作業の流れ)
+3. [Issueの見かた](#3-issueの見かた)
+4. [フォルダ構成](#4-フォルダ構成)
+5. [ページの作り方](#5-ページの作り方)
+6. [使える共通の道具](#6-使える共通の道具)
+7. [コミット・PR・レビュー](#7-コミットprレビュー)
+8. [やってはいけないこと](#8-やってはいけないこと)
+9. [AIに手伝ってもらうとき](#9-aiに手伝ってもらうとき)
 
-HTML / CSS / JavaScript（フレームワーク・npm・ビルドなし）/ Supabase（PostgreSQL・Auth・Storage）/ Leaflet + OpenStreetMap
+---
 
-Supabase と Leaflet は CDN から `<script>` タグで読み込む。詳細は要件定義書「18. 技術要件」を参照。開発コストは原則0円（無料プランの範囲内）。
+## 1. 最初にやること
 
-## 開発を始める
+技術は **HTML / CSS / JavaScript だけ**（npm・ビルドなし）。ログイン・DB・画像は Supabase、地図は Leaflet + OpenStreetMap を `<script>` タグで読み込んで使う。開発コストは0円。
 
 1. リポジトリを手元にコピーする
 
@@ -26,12 +35,47 @@ Supabase と Leaflet は CDN から `<script>` タグで読み込む。詳細は
 2. VS Code でフォルダを開き、拡張機能「Live Server」を入れる
 3. `index.html` を右クリック →「Open with Live Server」でブラウザが開く（保存すると自動で再読み込みされる）
 
-Live Server を使わない場合は、フォルダで `python3 -m http.server 8000` を実行して http://localhost:8000 を開く。
-`index.html` をダブルクリックして開く（`file://`）と、ログイン情報の保存がうまく動かないことがあるので使わない。
+- Live Server を使わない場合は、フォルダで `python3 -m http.server 8000` を実行して http://localhost:8000 を開く
+- `index.html` をダブルクリックして開く（`file://`）と、ログイン情報の保存がうまく動かないことがあるので使わない
+- スマホ表示は、Chrome で `⌘ + ⌥ + I`（Windows は `F12`）→ 左上のスマホのアイコンで確認できる
+- Supabase につなぐには `js/config.js` に URL と Publishable key を入れる（空のままでも画面は確認できる）
 
-Supabase につなぐには `js/config.js` に URL と Publishable key を入れる（空のままでも画面は確認できる）。
+## 2. 作業の流れ
 
-## フォルダ構成
+1. 自分の担当 Issue を選ぶ（[3. Issueの見かた](#3-issueの見かた)）
+2. ブランチを切る
+3. 作る
+4. ブラウザで確認する（スマホ幅とPC幅の両方。開発者ツールのコンソールにエラーが出ていないかも見る）
+5. PR を出して、誰かに見てもらってからマージする（[7. コミット・PR・レビュー](#7-コミットprレビュー)）
+
+```bash
+git checkout main
+git pull                                # 作業前に必ず最新にする
+git checkout -b feature/post-form       # ブランチを切る（名前は下を参照）
+# ……作業……
+git add .
+git commit -m "投稿フォームの見た目を作成"
+git push origin feature/post-form       # このあと GitHub で PR を作る
+```
+
+ブランチ名：新機能は `feature/内容`、不具合修正は `fix/内容`、ドキュメント・設定は `chore/内容`。**1ブランチ＝1 Issue** にして、関係ない変更を混ぜない。
+
+## 3. Issueの見かた
+
+作業は全部 Issue になっている（[Issue一覧](https://github.com/sakuya714/school-route-safety/issues)）。自分の担当は Assignees が自分のもの。
+
+| ラベル | 意味 |
+|---|---|
+| `分野：〜` | DB・ログイン・地図・投稿・マイページ・設定・共通・発表 |
+| `大きさ：小`／`大きさ：中` | 半日〜1日／1〜2日 |
+| `優先度：高`／`中`／`低` | 11月中／12月前半／できれば |
+| `依存：#番号` | その Issue が先に終わっていないと始められない。**依存先が閉じてもラベルは自動で外れない**ので、依存先が閉じていれば始めてOK |
+
+- 本文の「完了条件」を全部満たしたら PR を出す
+- 本文の「触るファイル」にほかの人と同じファイルがあるときは、先に一声かける
+- 新しくやることが出てきたら Issue を立てる（「New issue」→テンプレートを選ぶ）
+
+## 4. フォルダ構成
 
 ```text
 index.html        メインマップ
@@ -43,49 +87,76 @@ post-edit.html    投稿編集（post-edit.html?id=投稿ID）
 mypage.html       マイページ
 settings.html     設定
 css/
-  style.css       色・ナビなど全ページ共通の見た目
-  pages/          ページ専用の見た目（必要なときだけ。例：post-new.css）
+  style.css       全ページ共通の見た目（色・ナビ）
+  pages/          ページ専用の見た目（必要なときだけ）
 js/
-  pages/          ページ専用の動き（例：post-new.js）
   config.js       Supabase の接続先（URL と Publishable key）
-  supabase.js     Supabase への接続と、ログイン状態を調べる関数
+  supabase.js     Supabase への接続・ログイン状態の確認・ログアウト
   danger.js       危険度（高・中・低）の表示名と色
-  theme.js        テーマ（ライト／ダーク）とPCサイドバーの開閉を覚えておく（<head> で読み込む）
+  theme.js        ライト／ダークと、PCサイドバーの開閉を覚えておく
   nav.js          全ページ共通のナビ（スマホの上部バー・下部ナビ、PCの左サイドバー）
+  pages/          ページ専用の動き
+要件定義書.md      何を作るか
 ```
 
-### 新しいページで使える共通の道具
+## 5. ページの作り方
 
-どのページでも、HTMLの末尾で共通ファイルを読み込んでいる（順番を変えない）。そのあとに自分のページの `<script>` を書けば、次の道具がそのまま使える。
+1. **担当ページのHTML（例：`post-new.html`）を書く。** 仮の `<div class="placeholder">` を消して中身に置き換える。`<head>` と末尾の共通 `<script>` はそのまま残す
+2. **そのページだけの動きは `js/pages/`、見た目は `css/pages/` に、ページと同じ名前のファイルで作る**（CSS は必要なときだけ）
+
+   | ページ | 動き | 見た目 |
+   |---|---|---|
+   | `index.html` | `js/pages/index.js` | `css/pages/index.css` |
+   | `login.html` | `js/pages/login.js` | `css/pages/login.css` |
+   | `signup.html` | `js/pages/signup.js` | `css/pages/signup.css` |
+   | `post-new.html` | `js/pages/post-new.js` | `css/pages/post-new.css` |
+   | `post.html` | `js/pages/post.js` | `css/pages/post.css` |
+   | `post-edit.html` | `js/pages/post-edit.js` | `css/pages/post-edit.css` |
+   | `mypage.html` | `js/pages/mypage.js` | `css/pages/mypage.css` |
+   | `settings.html` | `js/pages/settings.js` | `css/pages/settings.css` |
+
+   作ったら、HTMLに1行ずつ足す。
+
+   ```html
+   <link rel="stylesheet" href="css/pages/post-new.css">   <!-- <head> の css/style.css の下 -->
+   <script src="js/pages/post-new.js"></script>            <!-- 末尾の js/nav.js の下 -->
+   ```
+
+3. **共通のファイル（`css/style.css`・`js/` 直下）はみんなが使っている。** 直すときはチームに一声かけて、その変更だけの PR にする
+4. **2ページ以上で使う処理は共通にする。** 例：地図の表示（マップ・投稿・投稿詳細で使う）は `js/map.js`
+5. **色は `var(--color-text)` のように書く。** `#ffffff` などを直接書くと、ダークモードで色が変わらなくなる
+6. **ユーザーが書いた文字（タイトル・本文・表示名）は `textContent` で入れる。** `innerHTML` に直接入れると、悪意のある文字列でページを壊される
+
+## 6. 使える共通の道具
+
+共通ファイルを読み込んだあとなら、どのページでもそのまま使える。
 
 | 名前 | 何ができるか | 例 |
 |---|---|---|
 | `supabaseClient` | DB・ログイン・画像の操作 | `await supabaseClient.from("posts").select("*")` |
-| `getCurrentUser()` | ログイン中のユーザーを取り出す（未ログインなら `null`） | `const user = await getCurrentUser();` |
-| `logout()` | ログアウトしてメインマップに戻る | `<button onclick="logout()">ログアウト</button>` |
+| `getCurrentUser()` | ログイン中のユーザー（未ログインなら `null`） | `const user = await getCurrentUser();` |
 | `requireLogin()` | 未ログインなら `login.html` に移動させる | ログインが必要なページの最後で `requireLogin();` |
+| `logout()` | ログアウトしてメインマップに戻る | `<button onclick="logout()">ログアウト</button>` |
 | `DANGER_LEVELS` | 危険度の表示名と色 | `DANGER_LEVELS.high.color` → `"#E85B5B"` |
-| `setTheme()` | テーマを切り替える（ナビのボタンが使っている） | `setTheme("dark")` |
-| CSS の色 | 要件定義書 16.2 の色。ライト／ダークで自動で切り替わる | `color: var(--color-text);` |
+| `setTheme()` | ライト／ダークを切り替える | `setTheme("dark")` |
+| CSS の色 | 要件定義書 16章の色（ライト／ダークで自動で変わる） | `color: var(--color-text);` |
 
-ナビは `js/nav.js` が自動で差し込む。`<body data-page="map">` のように書くと、そのボタンが選択状態になる（`map` / `post` / `mypage`）。
+ナビは `js/nav.js` が自動で差し込む。`<body data-page="map">` と書くと、そのボタンが選択状態になる（`map`／`post`／`mypage`）。
 
-## ページを作るときのルール
+## 7. コミット・PR・レビュー
 
-1. **自分の担当ページのHTML（例：`post-new.html`）を書く。** 仮の `<div class="placeholder">` は消して中身に置き換える。末尾の共通 `<script>` 5行と `<head>` はそのまま残す
-2. **そのページだけで使うJSは `js/pages/ページ名.js`、CSSは `css/pages/ページ名.css` に書く**（例：`js/pages/post-new.js`）。フォルダはもうあるので、中にファイルを作るだけ（それぞれの README に早見表あり）。CSS は必要なときだけでいい。読み込みは、共通の `<script>` の**あと**に1行足す
+- **コミットメッセージ**：日本語でOK。何をしたかが一言でわかるように（○ `投稿フォームを追加` × `update`・`修正` だけ）
+- **PR**：push したら GitHub で「Compare & pull request」→ テンプレートのチェックを埋める → 説明に `Closes #Issue番号` と書く（マージすると Issue が自動で閉じる）→ チームに「PR出したよ」と一声
+- **レビュー・マージ**：誰か1人が見てOKならマージしてよい。大きい変更・自信のない変更は必ず見てもらう
+- **コンフリクト（衝突）**：焦らず、チームで画面を見ながら一緒に直す。迷ったらみんなで聞き合おう
 
-   ```html
-   <link rel="stylesheet" href="css/pages/post-new.css">   <!-- <head> の css/style.css の下 -->
-   <script src="js/pages/post-new.js"></script>            <!-- 末尾、js/nav.js の下 -->
-   ```
+## 8. やってはいけないこと
 
-3. **共通のファイル（`css/style.css`・`js/` 直下）は、みんなが使っている。** 直すときはチームに一声かけてから、変更だけのPRにする
-4. **2ページ以上で使う処理は、共通にする。** 例：地図の表示（マップ・投稿・投稿詳細で使う）は `js/map.js` にまとめる
-5. 色は `var(--color-...)` で書く。`#ffffff` などを直接書くと、ダークモードで色が変わらなくなる
+- `main` への直接 push（設定ではブロックされないので、各自で守る）
+- service_role key / secret key のコミット（`js/config.js` に書く Publishable key は公開用なのでOK）
+- Issue と関係ない大きな変更
+- 要件定義書にない機能の追加・勝手な仕様変更
 
-ブランチの切り方・PRの出し方などの運用ルールは [`CONTRIBUTING.md`](./CONTRIBUTING.md) を参照。
+## 9. AIに手伝ってもらうとき
 
-## AI開発支援ツールを使うとき
-
-Claude Code / ChatGPT / Gemini などに作業させるときは、まず `要件定義書.md` を読ませる。守らせるルールは要件定義書「23. AI開発支援ツールへの指示」にまとまっている。
+ChatGPT・Claude・Gemini などに聞くときは、**要件定義書の「23. AI開発支援ツールへの指示」と、作業に関係する章（例：FR-04）を一緒に貼る**。何も渡さないと、Next.js を勧めてきたり、要件にない機能を足したりしがち。

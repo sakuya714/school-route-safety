@@ -1,6 +1,6 @@
 name: 不具合報告
 description: 動かない・おかしい挙動を報告する
-title: "[bug] "
+title: ""
 labels: ["bug"]
 body:
   - type: textarea
