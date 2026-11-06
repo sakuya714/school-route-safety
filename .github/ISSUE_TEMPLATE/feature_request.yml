@@ -1,7 +1,6 @@
 name: 機能追加・タスク
-description: 実装したい機能や作業をタスクとして登録する
-title: "[task] "
-labels: ["enhancement"]
+description: 作る機能や、やる作業を登録する
+title: ""
 body:
   - type: textarea
     id: what
@@ -13,13 +12,32 @@ body:
     id: requirement
     attributes:
       label: 要件定義書の該当箇所
-      description: 例）FR-04 危険地点投稿、10.2 スマートフォン。要件定義書にない機能は、先に要件定義書を更新してから登録する
+      description: 例）FR-04 危険地点投稿、10.2 スマートフォン。要件定義書にない機能は、先にチームで話して要件定義書を直してから登録する
     validations:
       required: true
   - type: textarea
     id: done
     attributes:
       label: 完了条件
-      description: 何ができたら完了か（要件定義書の完了条件・受け入れテストを参考に）
+      description: 何ができたら完了か（チェックリストで）
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: depends
+    attributes:
+      label: 先に終わっている必要があるIssue
+      description: 例）#13。無ければ「なし」。右の Labels に「依存：#番号」も付ける
     validations:
       required: false
+  - type: textarea
+    id: files
+    attributes:
+      label: 触るファイル
+      description: 例）post-new.html、js/pages/post-new.js
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: 右の Labels で「分野」「大きさ」「優先度」を付けて、担当が決まったら Assignees に入れる。
