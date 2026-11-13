@@ -5,14 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>投稿 | まもるーと</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages/post-new.css">
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
 <body data-page="post">
   <main class="main">
-    <div class="placeholder">
-      <h1>投稿ページ</h1>
-      <p>（仮）ここに危険地点の投稿フォームを作る。要件定義書 9.4 / FR-04</p>
+    <div class="page-shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">危険地点を共有</p>
+          <h1>新しい投稿</h1>
+        </div>
+      </header>
+
+      <form class="post-form" action="#" method="post" novalidate>
+        <section class="field-group">
+          <label for="post-title">タイトル</label>
+          <input
+            id="post-title"
+            name="title"
+            type="text"
+            list="danger-title-options"
+            placeholder="例：飛び出し注意 / 見通し注意"
+            required
+          >
+          <datalist id="danger-title-options">
+            <option value="飛び出し注意"></option>
+            <option value="事故多発"></option>
+            <option value="見通し注意"></option>
+            <option value="車両注意"></option>
+            <option value="夜間注意"></option>
+            <option value="その他"></option>
+          </datalist>
+        </section>
+
+        <section class="field-group">
+          <label>場所</label>
+          <button type="button" class="map-select" aria-label="地図で場所を選ぶ">
+            <span class="map-icon" aria-hidden="true">📍</span>
+            <span class="map-copy">
+              <span class="map-title">地図で場所を選ぶ</span>
+              <span class="map-sub">位置情報を選択してください</span>
+            </span>
+            <span class="map-badge">#18 予定</span>
+          </button>
+
+          <div class="coord-grid">
+            <label class="coord-field">
+              <span>緯度</span>
+              <input type="number" name="latitude" step="0.000001" placeholder="34.756200">
+            </label>
+            <label class="coord-field">
+              <span>経度</span>
+              <input type="number" name="longitude" step="0.000001" placeholder="135.413300">
+            </label>
+          </div>
+        </section>
+
+        <section class="field-group">
+          <label for="post-content">危険情報</label>
+          <textarea
+            id="post-content"
+            name="content"
+            rows="6"
+            placeholder="例：朝の登校時間に車がスピードを出しており、横断歩道付近で子どもが見えにくいです。"
+            required
+          ></textarea>
+        </section>
+
+        <section class="field-group">
+          <label>危険度</label>
+          <div class="danger-level-selector" role="radiogroup" aria-label="危険度を選択">
+            <label class="radio-pill danger-high">
+              <input type="radio" name="danger-level" value="high" checked>
+              <span>高</span>
+            </label>
+            <label class="radio-pill danger-medium">
+              <input type="radio" name="danger-level" value="medium">
+              <span>中</span>
+            </label>
+            <label class="radio-pill danger-low">
+              <input type="radio" name="danger-level" value="low">
+              <span>低</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="field-group">
+          <label for="post-image">画像</label>
+          <label class="upload-box" for="post-image">
+            <input id="post-image" name="image" type="file" accept="image/*">
+            <span class="upload-label">画像を選択</span>
+          </label>
+          <p class="helper-text">危険な場所の様子や状況が分かる画像があれば追加できます。</p>
+        </section>
+
+        <button type="submit" class="submit-button">投稿する</button>
+      </form>
     </div>
   </main>
 
