@@ -20,3 +20,39 @@ body[data-page="map"] .main {
     height: 100dvh;
   }
 }
+
+/* 危険度の凡例（地図の左下。js/pages/index.js の addLegend） */
+.map-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.map-legend-title {
+  color: var(--color-text-sub);
+}
+
+.map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 色の丸（地図のピンと同じ見た目） */
+.map-legend-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-border);
+}

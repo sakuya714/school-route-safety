@@ -37,4 +37,33 @@ function showPosts(posts) {
   });
 }
 
+// --- 危険度の凡例（Issue #15） ---
+
+// 地図の左下に「危険度 ●高 ●中 ●低」を出す。色だけだと意味がわからないので、どの色が何かを示す
+function addLegend() {
+  const Legend = L.Control.extend({
+    options: { position: "bottomleft" },
+
+    onAdd() {
+      const box = L.DomUtil.create("div", "map-legend");
+      const heading = L.DomUtil.create("span", "map-legend-title", box);
+      heading.textContent = "危険度";
+
+      // 高・中・低の順に、色の丸と名前を並べる（色と名前は js/danger.js から取る）
+      Object.values(DANGER_LEVELS).forEach((level) => {
+        const item = L.DomUtil.create("span", "map-legend-item", box);
+        const dot = L.DomUtil.create("span", "map-legend-dot", item);
+        dot.style.background = level.color;
+        const name = L.DomUtil.create("span", "", item);
+        name.textContent = level.label;
+      });
+
+      return box;
+    },
+  });
+
+  map.addControl(new Legend());
+}
+
+addLegend();
 loadPosts();
