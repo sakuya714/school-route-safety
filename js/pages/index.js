@@ -26,7 +26,7 @@ async function loadPosts() {
 
   const { data: posts, error } = await supabaseClient
     .from("posts")
-    .select("id, title, danger_level, latitude, longitude");
+    .select("id, user_id, title, description, danger_level, latitude, longitude, image_url, created_at");
 
   if (error) {
     console.error("投稿の読み込みに失敗しました", error);
@@ -38,7 +38,7 @@ async function loadPosts() {
 }
 
 // 投稿1件ずつ、緯度・経度の場所に危険度の色のピンを立てる。
-// ピンを押すと、タイトル・危険度と「詳細を見る」が出る（Issue #16）
+// ピンを押すと、投稿の詳細がカードで出る（Issue #16）
 function showPosts(posts) {
   posts.forEach((post) => {
     const pin = addDangerPin(
@@ -48,41 +48,94 @@ function showPosts(posts) {
       post.danger_level
     );
     if (pin) {
-      pin.bindPopup(createPostPopup(post));
+      pin.on("click", () => openPostPanel(post, pin));
     }
   });
 }
 
-// ピンを押したときに出す中身を作る。
-// タイトルはユーザーが書いた文字なので、innerHTML ではなく textContent で入れる（悪意のある文字列でページを壊されないように）
-function createPostPopup(post) {
-  const level = DANGER_LEVELS[post.danger_level];
+// --- 投稿の詳細カード（Issue #16） ---
+// PCは地図の右に浮かぶカード、スマホは下から出るカード（形は css/pages/index.css で切り替える）
 
-  const box = document.createElement("div");
-  box.className = "post-popup";
+const postPanel = document.getElementById("post-panel");
+const postPanelContent = document.getElementById("post-panel-content");
+let selectedPin = null; // いま選んでいるピン（少し大きくして目立たせる）
+let panelOpenedAt = 0; // カードを開いた時刻（開いた直後に閉じてしまわないように使う）
 
-  // 危険度（色の丸＋「危険度：高」）
-  const danger = document.createElement("p");
-  danger.className = "post-popup-level";
-  const dot = document.createElement("span");
-  dot.className = "post-popup-dot";
-  dot.style.background = level.color;
-  danger.append(dot, `危険度：${level.label}`);
+async function openPostPanel(post, pin) {
+  selectPin(pin);
 
-  // タイトル
-  const title = document.createElement("p");
-  title.className = "post-popup-title";
-  title.textContent = post.title;
+  // 中身を入れ替える（表示は js/post-detail.js の共通部品）
+  postPanelContent.replaceChildren(createPostDetail(post, null));
+  postPanel.hidden = false;
+  panelOpenedAt = Date.now();
+  postPanelContent.scrollTop = 0;
+  movePinIntoView(pin);
 
-  // 詳細ページへのリンク（post.html?id=投稿ID）
-  const link = document.createElement("a");
-  link.className = "post-popup-link";
-  link.href = `post.html?id=${encodeURIComponent(post.id)}`;
-  link.textContent = "詳細を見る";
-
-  box.append(danger, title, link);
-  return box;
+  // 投稿者の表示名は profiles テーブルから取る（取れなくてもカードは出す）
+  const authorName = await loadAuthorName(post.user_id);
+  if (authorName && selectedPin === pin) {
+    postPanelContent.replaceChildren(createPostDetail(post, authorName));
+  }
 }
+
+function closePostPanel() {
+  postPanel.hidden = true;
+  selectPin(null);
+}
+
+// 選んだピンを大きくする。前に選んでいたピンは元の大きさに戻す
+function selectPin(pin) {
+  if (selectedPin) {
+    selectedPin.setRadius(9);
+  }
+  selectedPin = pin;
+  if (pin) {
+    pin.setRadius(13);
+    pin.bringToFront();
+  }
+}
+
+// カードに隠れないよう、ピンが見える位置まで地図を動かす
+// （PCはカードの左側のまんなか、スマホは上のほう）
+function movePinIntoView(pin) {
+  const size = map.getSize();
+  const isPhone = window.matchMedia("(max-width: 767px)").matches;
+  const target = isPhone
+    ? L.point(size.x / 2, size.y * 0.25)
+    : L.point((size.x - postPanel.offsetWidth) / 2, size.y / 2);
+  const now = map.latLngToContainerPoint(pin.getLatLng());
+  map.panBy(now.subtract(target));
+}
+
+// 投稿者の表示名を取る。取れなかったら null
+async function loadAuthorName(userId) {
+  if (!supabaseClient || !userId) {
+    return null;
+  }
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("display_name")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error || !data) {
+    return null;
+  }
+  return data.display_name;
+}
+
+// 閉じる：×ボタン・地図の何もないところを押す・Esc キー
+document.getElementById("post-panel-close").addEventListener("click", closePostPanel);
+// ピンをダブルクリック（2回タップ）すると、2回目は地図を押したことになるので、開いて0.4秒以内は閉じない
+map.on("click", () => {
+  if (Date.now() - panelOpenedAt > 400) {
+    closePostPanel();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closePostPanel();
+  }
+});
 
 // --- 危険度の凡例と絞り込み（Issue #15・#41） ---
 
@@ -129,6 +182,10 @@ function toggleDangerLevel(level, show) {
   if (show) {
     map.addLayer(pinGroups[level]);
   } else {
+    // いまカードを開いている投稿を隠すときは、カードも閉じる
+    if (selectedPin && pinGroups[level].hasLayer(selectedPin)) {
+      closePostPanel();
+    }
     map.removeLayer(pinGroups[level]);
   }
 }
