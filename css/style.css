@@ -460,19 +460,27 @@ a {
   color: var(--color-text);
 }
 
-/* 「現在地」ボタン（js/map.js の addLocateButton） */
+/* 「現在地」ボタン（js/map.js の addLocateButton）。アイコン＋文字の丸いボタンを地図の右下に浮かせる */
 .map .map-locate-button {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
+  gap: 6px;
+  height: 44px; /* 指で押しやすい大きさ */
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
   background: var(--color-surface);
-  color: var(--color-primary-text);
+  color: var(--color-text);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.map .map-locate-button svg {
+  color: var(--color-primary); /* アイコンは水色（現在地の印と同じ色） */
 }
 
 .map .map-locate-button:hover {
@@ -480,7 +488,7 @@ a {
 }
 
 .map .map-locate-button:disabled {
-  opacity: 0.5;
+  opacity: 0.7;
   cursor: wait;
 }
 

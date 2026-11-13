@@ -64,13 +64,14 @@ function addLocateButton(map) {
     options: { position: "bottomright" },
 
     onAdd() {
-      const box = L.DomUtil.create("div", "leaflet-bar");
+      const box = L.DomUtil.create("div", "map-locate");
       const button = L.DomUtil.create("button", "map-locate-button", box);
       button.type = "button";
-      button.title = "現在地を表示";
-      button.setAttribute("aria-label", "現在地を表示");
+      button.title = "押すと、いまいる場所に地図が移動します";
+      // アイコン（照準）＋「現在地」の文字。文字があると、押すと何が起きるかがすぐわかる
       button.innerHTML =
-        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>' +
+        '<span class="map-locate-label">現在地</span>';
 
       // ボタンを押しても地図がクリック・ドラッグされたことにしない
       L.DomEvent.disableClickPropagation(box);
@@ -85,10 +86,18 @@ function addLocateButton(map) {
       return;
     }
 
-    button.disabled = true; // 取得中にもう一度押せないようにする
+    // 取得中は文字を変えて、もう一度押せないようにする
+    const label = button.querySelector(".map-locate-label");
+    button.disabled = true;
+    label.textContent = "取得中…";
+    const done = () => {
+      button.disabled = false;
+      label.textContent = "現在地";
+    };
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        button.disabled = false;
+        done();
         const here = [position.coords.latitude, position.coords.longitude];
         map.setView(here, 16);
 
@@ -111,7 +120,7 @@ function addLocateButton(map) {
         }
       },
       (error) => {
-        button.disabled = false;
+        done();
         showMapMessage(map, LOCATE_ERROR_MESSAGES[error.code] || LOCATE_ERROR_MESSAGES[2]);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
