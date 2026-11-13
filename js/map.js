@@ -137,8 +137,11 @@ const LOCATE_ERROR_MESSAGES = {
   3: "現在地の取得に時間がかかっています。もう一度お試しください。",
 };
 
-// 地図の上に案内を数秒だけ出す（alert は使わない）
-function showMapMessage(map, text) {
+// 地図の上に案内を出す（alert は使わない）。ふだんは6秒で消える。
+// stay を true にすると消えない（読み込みの失敗など、気づいてほしいとき）
+//   例）showMapMessage(map, "投稿を読み込めませんでした。");
+//       showMapMessage(map, "投稿を読み込めませんでした。", true);
+function showMapMessage(map, text, stay = false) {
   const container = map.getContainer();
   let message = container.querySelector(".map-message");
   if (!message) {
@@ -151,7 +154,9 @@ function showMapMessage(map, text) {
   message.hidden = false;
 
   clearTimeout(message.hideTimer);
-  message.hideTimer = setTimeout(() => {
-    message.hidden = true;
-  }, 6000);
+  if (!stay) {
+    message.hideTimer = setTimeout(() => {
+      message.hidden = true;
+    }, 6000);
+  }
 }
