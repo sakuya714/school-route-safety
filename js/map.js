@@ -37,6 +37,7 @@ function createMap(elementId, options = {}) {
 }
 
 // 危険度の色の丸いピンを立てる。level は "high" / "medium" / "low"。
+// map には地図のほか、ピンをまとめるグループ（L.layerGroup）も渡せる。
 // 色は js/danger.js の DANGER_LEVELS から取る。戻り値のピンに .bindPopup() などを付けられる。
 function addDangerPin(map, latitude, longitude, level) {
   const danger = DANGER_LEVELS[level];
@@ -51,5 +52,113 @@ function addDangerPin(map, latitude, longitude, level) {
     weight: 2,
     fillColor: danger.color,
     fillOpacity: 0.95,
+    bubblingMouseEvents: false, // ピンを押しても「地図を押した」ことにしない
   }).addTo(map);
+}
+
+// 「現在地」ボタンを地図の右下に付ける。押したときだけ位置を1回取り、そこへ移動して青い印を出す。
+// 位置はどこにも保存しない（常に取り続けることもしない）。要件定義書「6.1」「13.3 原則収集しない情報」
+//   例）addLocateButton(map);
+function addLocateButton(map) {
+  let locationMarker = null; // 現在地の青い印（2回目以降は動かすだけ）
+
+  const LocateControl = L.Control.extend({
+    options: { position: "bottomright" },
+
+    onAdd() {
+      const box = L.DomUtil.create("div", "map-locate");
+      const button = L.DomUtil.create("button", "map-locate-button", box);
+      button.type = "button";
+      button.title = "押すと、いまいる場所に地図が移動します";
+      // アイコン（照準）＋「現在地」の文字。文字があると、押すと何が起きるかがすぐわかる
+      button.innerHTML =
+        '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>' +
+        '<span class="map-locate-label">現在地</span>';
+
+      // ボタンを押しても地図がクリック・ドラッグされたことにしない
+      L.DomEvent.disableClickPropagation(box);
+      L.DomEvent.on(button, "click", () => locate(button));
+      return box;
+    },
+  });
+
+  function locate(button) {
+    if (!navigator.geolocation) {
+      showMapMessage(map, "このブラウザは現在地の取得に対応していません。");
+      return;
+    }
+
+    // 取得中は文字を変えて、もう一度押せないようにする
+    const label = button.querySelector(".map-locate-label");
+    button.disabled = true;
+    label.textContent = "取得中…";
+    const done = () => {
+      button.disabled = false;
+      label.textContent = "現在地";
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        done();
+        const here = [position.coords.latitude, position.coords.longitude];
+        map.setView(here, 16);
+
+        if (locationMarker) {
+          locationMarker.setLatLng(here);
+        } else {
+          // 色はアクセントの水色（危険度の赤・黄・緑とまぎれないようにする）
+          const color = getComputedStyle(document.documentElement)
+            .getPropertyValue("--color-primary")
+            .trim();
+          locationMarker = L.circleMarker(here, {
+            radius: 8,
+            color: "#ffffff",
+            weight: 3,
+            fillColor: color,
+            fillOpacity: 1,
+          })
+            .bindTooltip("現在地")
+            .addTo(map);
+        }
+      },
+      (error) => {
+        done();
+        showMapMessage(map, LOCATE_ERROR_MESSAGES[error.code] || LOCATE_ERROR_MESSAGES[2]);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }
+
+  map.addControl(new LocateControl());
+}
+
+// 現在地が取れなかったときの案内（error.code ごと）
+const LOCATE_ERROR_MESSAGES = {
+  1: "位置情報の利用が許可されていません。ブラウザの設定で、このサイトの位置情報を「許可」にしてください。",
+  2: "現在地を取得できませんでした。場所を変えて、もう一度お試しください。",
+  3: "現在地の取得に時間がかかっています。もう一度お試しください。",
+};
+
+// 地図の上に案内を出す（alert は使わない）。ふだんは6秒で消える。
+// stay を true にすると消えない（読み込みの失敗など、気づいてほしいとき）
+//   例）showMapMessage(map, "投稿を読み込めませんでした。");
+//       showMapMessage(map, "投稿を読み込めませんでした。", true);
+function showMapMessage(map, text, stay = false) {
+  const container = map.getContainer();
+  let message = container.querySelector(".map-message");
+  if (!message) {
+    message = document.createElement("div");
+    message.className = "map-message";
+    message.setAttribute("role", "status"); // 読み上げソフトにも伝える
+    container.appendChild(message);
+  }
+  message.textContent = text;
+  message.hidden = false;
+
+  clearTimeout(message.hideTimer);
+  if (!stay) {
+    message.hideTimer = setTimeout(() => {
+      message.hidden = true;
+    }, 6000);
+  }
 }

@@ -460,9 +460,120 @@ a {
   color: var(--color-text);
 }
 
+/* 「現在地」ボタン（js/map.js の addLocateButton）。アイコン＋文字の丸いボタンを地図の右下に浮かせる */
+.map .map-locate-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px; /* 指で押しやすい大きさ */
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.map .map-locate-button svg {
+  color: var(--color-primary); /* アイコンは水色（現在地の印と同じ色） */
+}
+
+.map .map-locate-button:hover {
+  background: var(--color-panel);
+}
+
+.map .map-locate-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* 地図の上に数秒だけ出す案内（現在地が取れなかったときなど） */
+.map .map-message {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 1000; /* 地図の部品より上 */
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 /* ダークモード：地図の画像だけ色を反転して暗くする（ピンの色は変えない） */
 :root[data-theme="dark"] .map .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+/* ---------- 投稿の詳細（js/post-detail.js の createPostDetail）。マップのカードと post.html で使う ---------- */
+.post-detail-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--color-panel);
+}
+
+.post-detail-body {
+  padding: 18px 20px 20px;
+}
+
+.post-detail-level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.post-detail-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.post-detail-title {
+  margin: 6px 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere; /* 長い文字でもはみ出さない */
+}
+
+.post-detail-meta {
+  margin: 0 0 14px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.post-detail-text {
+  margin: 0;
+  white-space: pre-wrap; /* 投稿者が入れた改行をそのまま出す */
+  overflow-wrap: anywhere;
+}
+
+/* いいね・通報のボタンを並べる場所（#30・#32） */
+.post-detail-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.post-detail-actions:empty {
+  display: none;
 }
 
 /* ---------- 仮ページ用（各ページを作り始めたら消してよい） ---------- */
