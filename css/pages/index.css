@@ -42,19 +42,36 @@ body[data-page="map"] .main {
   color: var(--color-text-sub);
 }
 
+/* 1つの危険度（色の丸＋名前）。名前を押してもチェックが切り替わる */
 .map-legend-item {
   display: flex;
   align-items: center;
   gap: 4px;
+  padding: 10px 0; /* 指で押しやすいよう、押せる範囲を上下に広げる */
+  cursor: pointer;
 }
 
-/* 色の丸（地図のピンと同じ見た目） */
-.map-legend-dot {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--color-surface);
+/* 色の丸＝チェックボックス。オンは塗りつぶし、オフは輪っかだけ */
+.map-legend-check {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--level-color);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--color-border);
+  background: transparent;
+  cursor: pointer;
+}
+
+.map-legend-check:checked {
+  background: var(--level-color);
+}
+
+/* オフのときは名前を薄くして、線で消す */
+.map-legend-item:has(.map-legend-check:not(:checked)) span {
+  color: var(--color-text-sub);
+  opacity: 0.6;
+  text-decoration: line-through;
 }
 
 /* ---------- 投稿の詳細カード（js/pages/index.js の openPostPanel） ----------

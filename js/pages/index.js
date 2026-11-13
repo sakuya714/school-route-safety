@@ -9,6 +9,13 @@ addLocateButton(map);
 
 // --- 投稿のピン（Issue #14） ---
 
+// ピンを危険度ごとのグループに分けて地図にのせる。
+// 凡例のチェックを外すと、そのグループごと地図から外す（Issue #41）
+const pinGroups = {};
+Object.keys(DANGER_LEVELS).forEach((level) => {
+  pinGroups[level] = L.layerGroup().addTo(map);
+});
+
 // DB（posts テーブル）から投稿を全件読み込んで、ピンを立てる。
 // 未ログインでもマップは見られる（要件定義書 8.1）ので、ログインのチェックはしない。
 async function loadPosts() {
@@ -34,7 +41,12 @@ async function loadPosts() {
 // ピンを押すと、投稿の詳細がカードで出る（Issue #16）
 function showPosts(posts) {
   posts.forEach((post) => {
-    const pin = addDangerPin(map, post.latitude, post.longitude, post.danger_level);
+    const pin = addDangerPin(
+      pinGroups[post.danger_level],
+      post.latitude,
+      post.longitude,
+      post.danger_level
+    );
     if (pin) {
       pin.on("click", () => openPostPanel(post, pin));
     }
@@ -125,32 +137,57 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// --- 危険度の凡例（Issue #15） ---
+// --- 危険度の凡例と絞り込み（Issue #15・#41） ---
 
-// 地図の左下に「危険度 ●高 ●中 ●低」を出す。色だけだと意味がわからないので、どの色が何かを示す
+// 地図の左下に「危険度 ●高 ●中 ●低」を出す。色だけだと意味がわからないので、どの色が何かを示す。
+// 色の丸はチェックボックスになっていて、押すとその危険度のピンを出す・隠すを切り替える
 function addLegend() {
   const Legend = L.Control.extend({
     options: { position: "bottomleft" },
 
     onAdd() {
       const box = L.DomUtil.create("div", "map-legend");
+      box.title = "色の丸を押すと、その危険度のピンを出す・隠すを切り替えます";
       const heading = L.DomUtil.create("span", "map-legend-title", box);
       heading.textContent = "危険度";
 
-      // 高・中・低の順に、色の丸と名前を並べる（色と名前は js/danger.js から取る）
-      Object.values(DANGER_LEVELS).forEach((level) => {
-        const item = L.DomUtil.create("span", "map-legend-item", box);
-        const dot = L.DomUtil.create("span", "map-legend-dot", item);
-        dot.style.background = level.color;
+      // 高・中・低の順に、チェックボックス（色の丸）と名前を並べる（色と名前は js/danger.js から取る）
+      Object.entries(DANGER_LEVELS).forEach(([key, level]) => {
+        const item = L.DomUtil.create("label", "map-legend-item", box);
+
+        const checkbox = L.DomUtil.create("input", "map-legend-check", item);
+        checkbox.type = "checkbox";
+        checkbox.checked = true;
+        checkbox.style.setProperty("--level-color", level.color);
+        checkbox.setAttribute("aria-label", `危険度「${level.label}」のピンを表示する`);
+        checkbox.addEventListener("change", () => {
+          toggleDangerLevel(key, checkbox.checked);
+        });
+
         const name = L.DomUtil.create("span", "", item);
         name.textContent = level.label;
       });
 
+      // 凡例を押しても、地図がクリック・ドラッグされたことにしない
+      L.DomEvent.disableClickPropagation(box);
       return box;
     },
   });
 
   map.addControl(new Legend());
+}
+
+// 危険度ごとに、ピンを地図に出す（show = true）・隠す（false）
+function toggleDangerLevel(level, show) {
+  if (show) {
+    map.addLayer(pinGroups[level]);
+  } else {
+    // いまカードを開いている投稿を隠すときは、カードも閉じる
+    if (selectedPin && pinGroups[level].hasLayer(selectedPin)) {
+      closePostPanel();
+    }
+    map.removeLayer(pinGroups[level]);
+  }
 }
 
 addLegend();
