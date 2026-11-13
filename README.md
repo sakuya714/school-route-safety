@@ -140,6 +140,12 @@ js/
    ```
 
    地図を入れたい場所に `<div id="map" class="map"></div>` を置き、ページのJSで `createMap("map")` を呼ぶ。高さはふだん 360px なので、変えたいときは `css/pages/` で上書きする
+8. **投稿の詳細を出すページ（マップ・投稿詳細）は、`js/post-detail.js` も読み込む。** `createPostDetail(post, 表示名)` で、マップのカードと同じ見た目の詳細が作れる
+
+   ```html
+   <!-- 末尾の js/nav.js の下（js/pages/〇〇.js より上） -->
+   <script src="js/post-detail.js"></script>
+   ```
 
 ## 6. 使える共通の道具
 
