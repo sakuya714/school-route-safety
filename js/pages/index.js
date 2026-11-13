@@ -3,3 +3,6 @@
 // （要件定義書「9.3 メインマップ」「FR-05 地図表示」）
 
 const map = createMap("map");
+
+// 右下の「現在地」ボタン（Issue #42）
+addLocateButton(map);
