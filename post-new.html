@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>投稿 | まもるーと</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages/post-new.css">
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
@@ -11,15 +12,20 @@
 </head>
 <body data-page="post">
   <main class="main">
-    <div class="page-shell">
-      <header class="page-header">
-        <div>
-          <p class="eyebrow">危険地点を共有</p>
-          <h1>新しい投稿</h1>
-        </div>
-      </header>
+    <!-- PC：左に地図、右にフォーム ／ スマホ：上に地図、下にフォーム -->
+    <div class="post-new">
+      <!-- 場所を選ぶ地図（js/pages/post-new.js。押した場所にピンが立つ） -->
+      <section class="post-new-map-area" aria-label="場所を選ぶ地図">
+        <div id="post-map" class="map post-new-map"></div>
+        <p class="post-new-map-hint">地図を押して場所を選ぶ</p>
+      </section>
 
       <form class="post-form" action="#" method="post" novalidate>
+        <header class="post-form-header">
+          <h1>危険地点を投稿</h1>
+          <p>見かけた危ない場所を、地域のみんなと共有しよう</p>
+        </header>
+
         <section class="field-group">
           <label for="post-title">タイトル</label>
           <input
@@ -41,26 +47,15 @@
         </section>
 
         <section class="field-group">
-          <label>場所</label>
-          <button type="button" class="map-select" aria-label="地図で場所を選ぶ">
-            <span class="map-icon" aria-hidden="true">📍</span>
-            <span class="map-copy">
-              <span class="map-title">地図で場所を選ぶ</span>
-              <span class="map-sub">位置情報を選択してください</span>
-            </span>
-            <span class="map-badge">#18 予定</span>
-          </button>
-
-          <div class="coord-grid">
-            <label class="coord-field">
-              <span>緯度</span>
-              <input type="number" name="latitude" step="0.000001" placeholder="34.756200">
-            </label>
-            <label class="coord-field">
-              <span>経度</span>
-              <input type="number" name="longitude" step="0.000001" placeholder="135.413300">
-            </label>
-          </div>
+          <span class="field-label">場所</span>
+          <!-- 地図で選んだかどうかを表示する（js/pages/post-new.js が書き換える） -->
+          <p id="location-status" class="location-status">
+            <span class="location-dot" aria-hidden="true"></span>
+            <span id="location-text">まだ選ばれていません</span>
+          </p>
+          <!-- 緯度・経度は、地図を押すと自動で入る（入力欄は出さない）。保存に使う（#20） -->
+          <input type="hidden" name="latitude">
+          <input type="hidden" name="longitude">
         </section>
 
         <section class="field-group">
@@ -68,15 +63,15 @@
           <textarea
             id="post-content"
             name="content"
-            rows="6"
+            rows="5"
             placeholder="例：朝の登校時間に車がスピードを出しており、横断歩道付近で子どもが見えにくいです。"
             required
           ></textarea>
         </section>
 
         <section class="field-group">
-          <label>危険度</label>
-          <div class="danger-level-selector" role="radiogroup" aria-label="危険度を選択">
+          <span class="field-label" id="danger-level-label">危険度</span>
+          <div class="danger-level-selector" role="radiogroup" aria-labelledby="danger-level-label">
             <label class="radio-pill danger-high">
               <input type="radio" name="danger-level" value="high" checked>
               <span>高</span>
@@ -112,6 +107,10 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <!-- 地図 -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/pages/post-new.js"></script>
   <!-- ログインが必要なページ：未ログインなら login.html へ -->
   <script>
     requireLogin();
