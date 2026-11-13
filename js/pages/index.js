@@ -30,11 +30,46 @@ async function loadPosts() {
   showPosts(posts);
 }
 
-// 投稿1件ずつ、緯度・経度の場所に危険度の色のピンを立てる
+// 投稿1件ずつ、緯度・経度の場所に危険度の色のピンを立てる。
+// ピンを押すと、タイトル・危険度と「詳細を見る」が出る（Issue #16）
 function showPosts(posts) {
   posts.forEach((post) => {
-    addDangerPin(map, post.latitude, post.longitude, post.danger_level);
+    const pin = addDangerPin(map, post.latitude, post.longitude, post.danger_level);
+    if (pin) {
+      pin.bindPopup(createPostPopup(post));
+    }
   });
+}
+
+// ピンを押したときに出す中身を作る。
+// タイトルはユーザーが書いた文字なので、innerHTML ではなく textContent で入れる（悪意のある文字列でページを壊されないように）
+function createPostPopup(post) {
+  const level = DANGER_LEVELS[post.danger_level];
+
+  const box = document.createElement("div");
+  box.className = "post-popup";
+
+  // 危険度（色の丸＋「危険度：高」）
+  const danger = document.createElement("p");
+  danger.className = "post-popup-level";
+  const dot = document.createElement("span");
+  dot.className = "post-popup-dot";
+  dot.style.background = level.color;
+  danger.append(dot, `危険度：${level.label}`);
+
+  // タイトル
+  const title = document.createElement("p");
+  title.className = "post-popup-title";
+  title.textContent = post.title;
+
+  // 詳細ページへのリンク（post.html?id=投稿ID）
+  const link = document.createElement("a");
+  link.className = "post-popup-link";
+  link.href = `post.html?id=${encodeURIComponent(post.id)}`;
+  link.textContent = "詳細を見る";
+
+  box.append(danger, title, link);
+  return box;
 }
 
 // --- 危険度の凡例（Issue #15） ---

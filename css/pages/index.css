@@ -56,3 +56,51 @@ body[data-page="map"] .main {
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--color-border);
 }
+
+/* ピンを押したときの吹き出し（js/pages/index.js の createPostPopup） */
+.post-popup {
+  min-width: 180px;
+  font-family: var(--font-body);
+}
+
+.post-popup-level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.post-popup-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.post-popup-title {
+  margin: 4px 0 10px;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere; /* 長いタイトルでも吹き出しからはみ出さない */
+}
+
+/* 「詳細を見る」ボタン（Leaflet のリンクの色より優先させるため .map を付ける） */
+.map .post-popup-link {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--color-primary-deep);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.map .post-popup-link:hover {
+  background: var(--color-primary);
+}
