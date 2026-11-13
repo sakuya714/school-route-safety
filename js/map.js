@@ -37,6 +37,7 @@ function createMap(elementId, options = {}) {
 }
 
 // 危険度の色の丸いピンを立てる。level は "high" / "medium" / "low"。
+// map には地図のほか、ピンをまとめるグループ（L.layerGroup）も渡せる。
 // 色は js/danger.js の DANGER_LEVELS から取る。戻り値のピンに .bindPopup() などを付けられる。
 function addDangerPin(map, latitude, longitude, level) {
   const danger = DANGER_LEVELS[level];
