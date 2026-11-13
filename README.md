@@ -93,6 +93,7 @@ js/
   config.js       Supabase の接続先（URL と Publishable key）
   supabase.js     Supabase への接続・ログイン状態の確認・ログアウト
   danger.js       危険度（高・中・低）の表示名と色
+  map.js          地図を出す・危険度のピンを立てる（Leaflet + OpenStreetMap）
   theme.js        ライト／ダークと、PCサイドバーの開閉を覚えておく
   nav.js          全ページ共通のナビ（スマホの上部バー・下部ナビ、PCの左サイドバー）
   pages/          ページ専用の動き
@@ -126,6 +127,18 @@ js/
 4. **2ページ以上で使う処理は共通にする。** 例：地図の表示（マップ・投稿・投稿詳細で使う）は `js/map.js`
 5. **色は `var(--color-text)` のように書く。** `#ffffff` などを直接書くと、ダークモードで色が変わらなくなる
 6. **ユーザーが書いた文字（タイトル・本文・表示名）は `textContent` で入れる。** `innerHTML` に直接入れると、悪意のある文字列でページを壊される
+7. **地図を使うページ（マップ・投稿・投稿詳細）だけ、Leaflet と `js/map.js` を読み込む。** 地図の画像は OpenStreetMap で、登録・キーは不要（右下のクレジット表示が利用の条件なので消さない）
+
+   ```html
+   <!-- <head> の css/style.css の上 -->
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+   <!-- 末尾の js/nav.js の下（js/pages/〇〇.js より上） -->
+   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+   <script src="js/map.js"></script>
+   ```
+
+   地図を入れたい場所に `<div id="map" class="map"></div>` を置き、ページのJSで `createMap("map")` を呼ぶ。高さはふだん 360px なので、変えたいときは `css/pages/` で上書きする
 
 ## 6. 使える共通の道具
 
@@ -138,6 +151,8 @@ js/
 | `requireLogin()` | 未ログインなら `login.html` に移動させる | ログインが必要なページの最後で `requireLogin();` |
 | `logout()` | ログアウトしてメインマップに戻る | `<button onclick="logout()">ログアウト</button>` |
 | `DANGER_LEVELS` | 危険度の表示名と色 | `DANGER_LEVELS.high.color` → `"#E85B5B"` |
+| `createMap()` | 尼崎市が中心の地図を出す（`js/map.js`。5章の7） | `const map = createMap("map");`／場所を指定 `createMap("map", { center: [34.73, 135.41], zoom: 16 })` |
+| `addDangerPin()` | 危険度の色の丸いピンを立てる | `addDangerPin(map, 34.7334, 135.4065, "high");` |
 | `setTheme()` | ライト／ダークを切り替える | `setTheme("dark")` |
 | CSS の色 | 要件定義書 16章の色（ライト／ダークで自動で変わる） | `color: var(--color-text);` |
 

@@ -4,19 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>マップ | まもるーと</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages/index.css">
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
 <body data-page="map">
   <main class="main">
-    <div class="placeholder">
-      <h1>マップページ</h1>
-      <p>（仮）ここに地図と危険地点のマーカーを表示する。要件定義書 9.3 / FR-05</p>
-      <ul>
-        <li><a href="post.html?id=sample">投稿詳細（仮リンク）</a></li>
-      </ul>
-    </div>
+    <!-- 地図（js/pages/index.js で表示する） -->
+    <div id="map" class="map map-full"></div>
   </main>
 
   <!-- 共通の読み込み（順番を変えないこと） -->
@@ -25,5 +22,9 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <!-- 地図 -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/pages/index.js"></script>
 </body>
 </html>

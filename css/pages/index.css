@@ -1,0 +1,22 @@
+/* メインマップ（index.html）の見た目。
+   地図を画面いっぱいに広げる（スマホは上部バーと下部ナビのあいだ、PCはサイドバーの右全部） */
+
+body[data-page="map"] .main {
+  padding: var(--topbar-height) 0 var(--bottom-nav-height);
+}
+
+.map-full {
+  height: calc(100dvh - var(--topbar-height) - var(--bottom-nav-height));
+  border: none;
+  border-radius: 0;
+}
+
+@media (min-width: 768px) {
+  body[data-page="map"] .main {
+    padding: 0;
+  }
+
+  .map-full {
+    height: 100dvh;
+  }
+}
