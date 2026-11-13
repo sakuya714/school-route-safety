@@ -516,6 +516,66 @@ a {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
 }
 
+/* ---------- 投稿の詳細（js/post-detail.js の createPostDetail）。マップのカードと post.html で使う ---------- */
+.post-detail-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--color-panel);
+}
+
+.post-detail-body {
+  padding: 18px 20px 20px;
+}
+
+.post-detail-level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.post-detail-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.post-detail-title {
+  margin: 6px 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere; /* 長い文字でもはみ出さない */
+}
+
+.post-detail-meta {
+  margin: 0 0 14px;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.post-detail-text {
+  margin: 0;
+  white-space: pre-wrap; /* 投稿者が入れた改行をそのまま出す */
+  overflow-wrap: anywhere;
+}
+
+/* いいね・通報のボタンを並べる場所（#30・#32） */
+.post-detail-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.post-detail-actions:empty {
+  display: none;
+}
+
 /* ---------- 仮ページ用（各ページを作り始めたら消してよい） ---------- */
 .placeholder {
   max-width: 640px;

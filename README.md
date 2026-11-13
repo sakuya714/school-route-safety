@@ -94,6 +94,7 @@ js/
   supabase.js     Supabase への接続・ログイン状態の確認・ログアウト
   danger.js       危険度（高・中・低）の表示名と色
   map.js          地図を出す・危険度のピンを立てる（Leaflet + OpenStreetMap）
+  post-detail.js  投稿1件の詳細の表示（マップのカードと post.html で使う）
   theme.js        ライト／ダークと、PCサイドバーの開閉を覚えておく
   nav.js          全ページ共通のナビ（スマホの上部バー・下部ナビ、PCの左サイドバー）
   pages/          ページ専用の動き
@@ -139,6 +140,12 @@ js/
    ```
 
    地図を入れたい場所に `<div id="map" class="map"></div>` を置き、ページのJSで `createMap("map")` を呼ぶ。高さはふだん 360px なので、変えたいときは `css/pages/` で上書きする
+8. **投稿の詳細を出すページ（マップ・投稿詳細）は、`js/post-detail.js` も読み込む。** `createPostDetail(post, 表示名)` で、マップのカードと同じ見た目の詳細が作れる
+
+   ```html
+   <!-- 末尾の js/nav.js の下（js/pages/〇〇.js より上） -->
+   <script src="js/post-detail.js"></script>
+   ```
 
 ## 6. 使える共通の道具
 
@@ -155,6 +162,7 @@ js/
 | `addDangerPin()` | 危険度の色の丸いピンを立てる | `addDangerPin(map, 34.7334, 135.4065, "high");` |
 | `addLocateButton()` | 地図の右下に「現在地」ボタンを付ける（押したときだけ位置を取る。保存はしない） | `addLocateButton(map);` |
 | `showMapMessage()` | 地図の上に案内を出す（6秒で消える。`true` を付けると消えない） | `showMapMessage(map, "読み込めませんでした。", true);` |
+| `createPostDetail()` | 投稿1件の詳細（写真・危険度・タイトル・投稿者・投稿日・本文）を作る（`js/post-detail.js`）。いいね・通報のボタンは中の `.post-detail-actions` に入れる | `box.append(createPostDetail(post, "表示名"));` |
 | `setTheme()` | ライト／ダークを切り替える | `setTheme("dark")` |
 | CSS の色 | 要件定義書 16章の色（ライト／ダークで自動で変わる） | `color: var(--color-text);` |
 
