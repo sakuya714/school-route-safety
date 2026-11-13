@@ -154,6 +154,7 @@ js/
 | `createMap()` | 尼崎市が中心の地図を出す（`js/map.js`。5章の7） | `const map = createMap("map");`／場所を指定 `createMap("map", { center: [34.73, 135.41], zoom: 16 })` |
 | `addDangerPin()` | 危険度の色の丸いピンを立てる | `addDangerPin(map, 34.7334, 135.4065, "high");` |
 | `addLocateButton()` | 地図の右下に「現在地」ボタンを付ける（押したときだけ位置を取る。保存はしない） | `addLocateButton(map);` |
+| `showMapMessage()` | 地図の上に案内を出す（6秒で消える。`true` を付けると消えない） | `showMapMessage(map, "読み込めませんでした。", true);` |
 | `setTheme()` | ライト／ダークを切り替える | `setTheme("dark")` |
 | CSS の色 | 要件定義書 16章の色（ライト／ダークで自動で変わる） | `color: var(--color-text);` |
 
