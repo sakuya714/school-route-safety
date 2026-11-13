@@ -416,6 +416,55 @@ a {
   }
 }
 
+/* ---------- 地図（js/map.js の createMap で出す枠） ---------- */
+/* <div id="map" class="map"></div> のように使う。高さはページごとに変えてよい */
+.map {
+  position: relative;
+  z-index: 0; /* 地図の部品がナビより上に出ないようにする */
+  width: 100%;
+  height: 360px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+/* Leaflet の部品をアプリの色・フォントに合わせる */
+.map.leaflet-container {
+  background: var(--color-panel); /* 読み込み中に見える背景 */
+  font-family: var(--font-body);
+}
+
+.map .leaflet-control-attribution {
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+  opacity: 0.9;
+}
+
+.map .leaflet-control-attribution a {
+  color: var(--color-primary-text);
+}
+
+.map .leaflet-bar a {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-bottom-color: var(--color-border);
+}
+
+.map .leaflet-bar a:hover {
+  background: var(--color-panel);
+}
+
+.map .leaflet-popup-content-wrapper,
+.map .leaflet-popup-tip {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* ダークモード：地図の画像だけ色を反転して暗くする（ピンの色は変えない） */
+:root[data-theme="dark"] .map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
 /* ---------- 仮ページ用（各ページを作り始めたら消してよい） ---------- */
 .placeholder {
   max-width: 640px;
