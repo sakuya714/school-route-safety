@@ -19,7 +19,7 @@ async function loadPosts() {
 
   const { data: posts, error } = await supabaseClient
     .from("posts")
-    .select("id, title, danger_level, latitude, longitude");
+    .select("id, user_id, title, description, danger_level, latitude, longitude, image_url, created_at");
 
   if (error) {
     console.error("投稿の読み込みに失敗しました", error);
@@ -30,11 +30,128 @@ async function loadPosts() {
   showPosts(posts);
 }
 
-// 投稿1件ずつ、緯度・経度の場所に危険度の色のピンを立てる
+// 投稿1件ずつ、緯度・経度の場所に危険度の色のピンを立てる。
+// ピンを押すと、投稿の詳細がカードで出る（Issue #16）
 function showPosts(posts) {
   posts.forEach((post) => {
-    addDangerPin(map, post.latitude, post.longitude, post.danger_level);
+    const pin = addDangerPin(map, post.latitude, post.longitude, post.danger_level);
+    if (pin) {
+      pin.on("click", () => openPostPanel(post, pin));
+    }
   });
 }
 
+// --- 投稿の詳細カード（Issue #16） ---
+// PCは地図の右に浮かぶカード、スマホは下から出るカード（形は css/pages/index.css で切り替える）
+
+const postPanel = document.getElementById("post-panel");
+const postPanelContent = document.getElementById("post-panel-content");
+let selectedPin = null; // いま選んでいるピン（少し大きくして目立たせる）
+let panelOpenedAt = 0; // カードを開いた時刻（開いた直後に閉じてしまわないように使う）
+
+async function openPostPanel(post, pin) {
+  selectPin(pin);
+
+  // 中身を入れ替える（表示は js/post-detail.js の共通部品）
+  postPanelContent.replaceChildren(createPostDetail(post, null));
+  postPanel.hidden = false;
+  panelOpenedAt = Date.now();
+  postPanelContent.scrollTop = 0;
+  movePinIntoView(pin);
+
+  // 投稿者の表示名は profiles テーブルから取る（取れなくてもカードは出す）
+  const authorName = await loadAuthorName(post.user_id);
+  if (authorName && selectedPin === pin) {
+    postPanelContent.replaceChildren(createPostDetail(post, authorName));
+  }
+}
+
+function closePostPanel() {
+  postPanel.hidden = true;
+  selectPin(null);
+}
+
+// 選んだピンを大きくする。前に選んでいたピンは元の大きさに戻す
+function selectPin(pin) {
+  if (selectedPin) {
+    selectedPin.setRadius(9);
+  }
+  selectedPin = pin;
+  if (pin) {
+    pin.setRadius(13);
+    pin.bringToFront();
+  }
+}
+
+// カードに隠れないよう、ピンが見える位置まで地図を動かす
+// （PCはカードの左側のまんなか、スマホは上のほう）
+function movePinIntoView(pin) {
+  const size = map.getSize();
+  const isPhone = window.matchMedia("(max-width: 767px)").matches;
+  const target = isPhone
+    ? L.point(size.x / 2, size.y * 0.25)
+    : L.point((size.x - postPanel.offsetWidth) / 2, size.y / 2);
+  const now = map.latLngToContainerPoint(pin.getLatLng());
+  map.panBy(now.subtract(target));
+}
+
+// 投稿者の表示名を取る。取れなかったら null
+async function loadAuthorName(userId) {
+  if (!supabaseClient || !userId) {
+    return null;
+  }
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("display_name")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error || !data) {
+    return null;
+  }
+  return data.display_name;
+}
+
+// 閉じる：×ボタン・地図の何もないところを押す・Esc キー
+document.getElementById("post-panel-close").addEventListener("click", closePostPanel);
+// ピンをダブルクリック（2回タップ）すると、2回目は地図を押したことになるので、開いて0.4秒以内は閉じない
+map.on("click", () => {
+  if (Date.now() - panelOpenedAt > 400) {
+    closePostPanel();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closePostPanel();
+  }
+});
+
+// --- 危険度の凡例（Issue #15） ---
+
+// 地図の左下に「危険度 ●高 ●中 ●低」を出す。色だけだと意味がわからないので、どの色が何かを示す
+function addLegend() {
+  const Legend = L.Control.extend({
+    options: { position: "bottomleft" },
+
+    onAdd() {
+      const box = L.DomUtil.create("div", "map-legend");
+      const heading = L.DomUtil.create("span", "map-legend-title", box);
+      heading.textContent = "危険度";
+
+      // 高・中・低の順に、色の丸と名前を並べる（色と名前は js/danger.js から取る）
+      Object.values(DANGER_LEVELS).forEach((level) => {
+        const item = L.DomUtil.create("span", "map-legend-item", box);
+        const dot = L.DomUtil.create("span", "map-legend-dot", item);
+        dot.style.background = level.color;
+        const name = L.DomUtil.create("span", "", item);
+        name.textContent = level.label;
+      });
+
+      return box;
+    },
+  });
+
+  map.addControl(new Legend());
+}
+
+addLegend();
 loadPosts();

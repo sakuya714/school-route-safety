@@ -51,6 +51,7 @@ function addDangerPin(map, latitude, longitude, level) {
     weight: 2,
     fillColor: danger.color,
     fillOpacity: 0.95,
+    bubblingMouseEvents: false, // ピンを押しても「地図を押した」ことにしない
   }).addTo(map);
 }
 
