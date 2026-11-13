@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1120" viewBox="0 0 1600 1120" role="img" aria-labelledby="title desc">
+  <title id="title">まもるーと 画面遷移図</title>
+  <desc id="desc">8画面の遷移と、各画面が解決する課題を示す図。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#587184"/>
+    </marker>
+    <style>
+      text { font-family: "Noto Sans JP", "Yu Gothic", sans-serif; fill: #243746; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 17px; fill: #587184; }
+      .section { font-size: 20px; font-weight: 700; }
+      .node { fill: #ffffff; stroke: #8ebfe0; stroke-width: 2; rx: 14; }
+      .auth { fill: #f2f8fd; stroke: #8ebfe0; stroke-width: 2; rx: 14; }
+      .node-title { font-size: 19px; font-weight: 700; }
+      .node-file { font-size: 14px; fill: #587184; }
+      .node-note { font-size: 13px; fill: #425968; }
+      .arrow { fill: none; stroke: #587184; stroke-width: 2.5; marker-end: url(#arrow); }
+      .arrow-dash { fill: none; stroke: #587184; stroke-width: 2.2; stroke-dasharray: 8 7; marker-end: url(#arrow); }
+      .arrow-label { font-size: 13px; fill: #425968; }
+      .issue { fill: #f8fafc; stroke: #d7e0e7; stroke-width: 1.5; rx: 14; }
+      .issue-title { font-size: 18px; font-weight: 700; }
+      .issue-text { font-size: 15px; }
+      .legend { font-size: 14px; fill: #587184; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1120" fill="#ffffff"/>
+  <text class="title" x="70" y="66">まもるーと｜画面遷移図</text>
+  <text class="subtitle" x="70" y="98">通学路の危険情報を、見つける・共有する・管理するまで</text>
+
+  <text class="section" x="70" y="154">画面と遷移（実線：通常の遷移／破線：認証・操作後の遷移）</text>
+
+  <!-- Connecting arrows behind screen cards -->
+  <path class="arrow" d="M375 286 C420 286 420 286 465 286"/>
+  <text class="arrow-label" x="385" y="272">新規登録へ</text>
+  <path class="arrow" d="M375 420 C420 420 420 420 465 420"/>
+  <text class="arrow-label" x="390" y="406">ログインへ</text>
+  <path class="arrow" d="M640 286 C700 286 700 420 760 420"/>
+  <text class="arrow-label" x="675" y="340">登録後</text>
+  <path class="arrow" d="M640 420 C700 420 700 420 760 420"/>
+  <text class="arrow-label" x="665" y="405">認証後</text>
+  <path class="arrow" d="M905 420 C960 420 960 286 1020 286"/>
+  <text class="arrow-label" x="940" y="340">投稿</text>
+  <path class="arrow" d="M905 420 C960 420 960 420 1020 420"/>
+  <text class="arrow-label" x="930" y="406">地点選択</text>
+  <path class="arrow" d="M1165 286 C1220 286 1220 420 1275 420"/>
+  <text class="arrow-label" x="1185" y="340">投稿後</text>
+  <path class="arrow" d="M1165 420 C1220 420 1220 420 1275 420"/>
+  <text class="arrow-label" x="1180" y="406">詳細を見る</text>
+  <path class="arrow" d="M905 420 C930 420 930 565 1020 565"/>
+  <text class="arrow-label" x="925" y="510">マイページ</text>
+  <path class="arrow" d="M1165 565 C1220 565 1220 565 1275 565"/>
+  <text class="arrow-label" x="1180" y="551">設定</text>
+  <path class="arrow-dash" d="M1400 470 C1400 505 1400 520 1400 535"/>
+  <text class="arrow-label" x="1414" y="510">自分の投稿を編集</text>
+  <path class="arrow-dash" d="M1275 600 C1200 660 1185 670 1165 600"/>
+  <text class="arrow-label" x="1188" y="666">戻る</text>
+  <path class="arrow-dash" d="M1020 600 C945 680 855 675 835 470"/>
+  <text class="arrow-label" x="875" y="654">ログアウト → マップ</text>
+
+  <!-- Screen cards -->
+  <rect class="auth" x="110" y="230" width="265" height="112"/>
+  <text class="node-title" x="132" y="267">新規登録</text>
+  <text class="node-file" x="132" y="292">signup.html</text>
+  <text class="node-note" x="132" y="319">共有に参加する入口</text>
+
+  <rect class="auth" x="110" y="364" width="265" height="112"/>
+  <text class="node-title" x="132" y="401">ログイン</text>
+  <text class="node-file" x="132" y="426">login.html</text>
+  <text class="node-note" x="132" y="453">投稿・管理の認証</text>
+
+  <rect class="auth" x="465" y="230" width="175" height="112"/>
+  <text class="node-title" x="487" y="267">新規登録</text>
+  <text class="node-file" x="487" y="292">signup.html</text>
+  <text class="node-note" x="487" y="319">アカウント作成</text>
+
+  <rect class="auth" x="465" y="364" width="175" height="112"/>
+  <text class="node-title" x="487" y="401">ログイン</text>
+  <text class="node-file" x="487" y="426">login.html</text>
+  <text class="node-note" x="487" y="453">認証</text>
+
+  <rect class="node" x="760" y="364" width="145" height="112"/>
+  <text class="node-title" x="782" y="401">メインマップ</text>
+  <text class="node-file" x="782" y="426">index.html</text>
+  <text class="node-note" x="782" y="453">危険地点を確認</text>
+
+  <rect class="node" x="1020" y="230" width="145" height="112"/>
+  <text class="node-title" x="1042" y="267">投稿ページ</text>
+  <text class="node-file" x="1042" y="292">post-new.html</text>
+  <text class="node-note" x="1042" y="319">危険情報を共有</text>
+
+  <rect class="node" x="1275" y="364" width="250" height="112"/>
+  <text class="node-title" x="1297" y="401">投稿詳細</text>
+  <text class="node-file" x="1297" y="426">post.html?id=...</text>
+  <text class="node-note" x="1297" y="453">状況確認・いいね・通報</text>
+
+  <rect class="node" x="1020" y="514" width="145" height="112"/>
+  <text class="node-title" x="1042" y="551">マイページ</text>
+  <text class="node-file" x="1042" y="576">mypage.html</text>
+  <text class="node-note" x="1042" y="603">投稿・いいね管理</text>
+
+  <rect class="node" x="1275" y="514" width="250" height="112"/>
+  <text class="node-title" x="1297" y="551">設定ページ</text>
+  <text class="node-file" x="1297" y="576">settings.html</text>
+  <text class="node-note" x="1297" y="603">表示名・アイコン変更</text>
+
+  <rect class="node" x="1275" y="665" width="250" height="112"/>
+  <text class="node-title" x="1297" y="702">投稿編集</text>
+  <text class="node-file" x="1297" y="727">post-edit.html?id=...</text>
+  <text class="node-note" x="1297" y="754">自分の投稿を修正</text>
+  <path class="arrow-dash" d="M1400 476 L1400 665"/>
+
+  <rect class="issue" x="70" y="830" width="1460" height="220"/>
+  <text class="issue-title" x="100" y="870">画面が解決する課題（要件定義書 3章）</text>
+  <text class="issue-text" x="100" y="910">● メインマップ・投稿詳細：危険情報が分散している／通学路特化の情報を確認しにくい課題を、地図と詳細表示で解決</text>
+  <text class="issue-text" x="100" y="948">● 投稿ページ：事故前のヒヤリハット情報が共有されにくい課題を、地域ユーザーの投稿で解決</text>
+  <text class="issue-text" x="100" y="986">● マイページ・投稿編集・設定：投稿の管理とプロフィール設定を可能にし、継続的な共有を支援</text>
+  <text class="issue-text" x="100" y="1024">● ログイン・新規登録：安全な投稿・いいね・通報のための利用者認証</text>
+  <text class="legend" x="70" y="1090">※ 画面遷移の仕��は要件定義書 9章・11章に基づく。地図選択・投稿保存などの機能実装とは別の画面構成図です。</text>
+</svg>
