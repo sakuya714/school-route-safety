@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1160" viewBox="0 0 1500 1160" role="img" aria-labelledby="title desc">
   <title id="title">まもるーと 画面遷移図</title>
-  <desc id="desc">8つの画面と、画面名・操作名を記した重ならない遷移矢印。下部に画面ごとの課題対応を示します。</desc>
+  <desc id="desc">8つの画面と遷移を示す図です。マップのマーカー選択ではページ遷移せず、地図上に詳細カードを表示します。</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
       <path d="M0,0 L10,5 L0,10 z" fill="#526b7a"/>
@@ -22,6 +22,7 @@
       .panel { fill: #f2f8fd; stroke: #d4e4ee; stroke-width: 1.5; rx: 16; }
       .panel-title { font-size: 18px; font-weight: 700; }
       .panel-text { font-size: 14px; }
+      .in-map-card { fill: #eef7fc; stroke: #83b9dc; stroke-width: 1.5; stroke-dasharray: 5 4; rx: 12; }
     </style>
   </defs>
 
@@ -29,13 +30,17 @@
   <text class="title" x="60" y="58">まもるーと｜画面遷移図</text>
   <text class="subtitle" x="60" y="88">8画面と主な操作を、出発点・行き先が分かる矢印で整理</text>
 
-  <!-- Clear, separated areas -->
   <rect class="group" x="45" y="125" width="1410" height="590"/>
   <text class="group-label" x="70" y="160">ログイン後の主な利用（マップを起点に投稿・閲覧・管理）</text>
   <rect class="group" x="45" y="745" width="690" height="190"/>
   <text class="group-label" x="70" y="780">ログイン・新規登録</text>
 
-  <!-- Edges: routes are orthogonal and separately labeled -->
+  <!-- Map to an in-map card: this interaction does not navigate to another page. -->
+  <path class="arrow" d="M350 385 H410"/>
+  <rect x="350" y="354" width="64" height="22" rx="8" fill="#f8fafc"/>
+  <text class="edge-label" x="357" y="370">ピン選択</text>
+
+  <!-- Other screen transitions -->
   <path class="arrow" d="M350 350 H405 V265 H470"/>
   <rect x="365" y="294" width="83" height="22" rx="8" fill="#f8fafc"/>
   <text class="edge-label" x="374" y="310">投稿する</text>
@@ -43,10 +48,6 @@
   <path class="arrow" d="M730 265 H830"/>
   <rect x="744" y="237" width="76" height="22" rx="8" fill="#f8fafc"/>
   <text class="edge-label" x="752" y="253">投稿完了</text>
-
-  <path class="arrow" d="M350 320 H780 V265 H830"/>
-  <rect x="560" y="291" width="132" height="22" rx="8" fill="#f8fafc"/>
-  <text class="edge-label" x="568" y="307">地図のマーカー選択</text>
 
   <path class="conditional" d="M1100 265 H1190"/>
   <rect x="1105" y="236" width="80" height="22" rx="8" fill="#f8fafc"/>
@@ -64,9 +65,9 @@
   <rect x="746" y="626" width="70" height="22" rx="8" fill="#f8fafc"/>
   <text class="edge-label" x="754" y="642">戻る</text>
 
-  <path class="conditional" d="M600 510 V390 H965 V350"/>
-  <rect x="733" y="374" width="190" height="22" rx="8" fill="#f8fafc"/>
-  <text class="edge-label" x="741" y="390">投稿一覧・いいね一覧から選択</text>
+  <path class="conditional" d="M600 510 V460 H790 V340 H830"/>
+  <rect x="610" y="432" width="150" height="22" rx="8" fill="#f8fafc"/>
+  <text class="edge-label" x="618" y="448">投稿一覧から選択</text>
 
   <path class="conditional" d="M470 625 H405 V690 H215 V470"/>
   <rect x="260" y="660" width="142" height="22" rx="8" fill="#f8fafc"/>
@@ -81,7 +82,7 @@
   <rect x="555" y="686" width="82" height="22" rx="8" fill="#f8fafc"/>
   <text class="edge-label" x="563" y="702">登録完了</text>
 
-  <!-- Eight distinct screens -->
+  <!-- Eight screens -->
   <rect class="card" x="80" y="330" width="270" height="140"/>
   <text class="card-title" x="105" y="367">メインマップ</text>
   <text class="file" x="105" y="393">index.html</text>
@@ -92,13 +93,14 @@
   <text class="card-title" x="495" y="232">投稿ページ</text>
   <text class="file" x="495" y="258">post-new.html</text>
   <text class="note" x="495" y="283">危険地点・状況を投稿</text>
-  <text class="note" x="495" y="306">保存後はマップまたは詳細へ</text>
+  <text class="note" x="495" y="306">保存後は投稿詳細ページへ</text>
 
-  <rect class="card" x="830" y="195" width="270" height="140"/>
-  <text class="card-title" x="855" y="232">投稿詳細</text>
+  <rect class="card" x="830" y="195" width="270" height="160"/>
+  <text class="card-title" x="855" y="232">投稿詳細ページ</text>
   <text class="file" x="855" y="258">post.html?id=...</text>
-  <text class="note" x="855" y="283">場所・危険情報を確認</text>
-  <text class="note" x="855" y="306">いいね・通報ができる</text>
+  <text class="note" x="855" y="283">URLを直接開く／投稿直後に表示</text>
+  <text class="note" x="855" y="306">場所・危険情報、いいね・通報</text>
+  <text class="note" x="855" y="330">マップ上のカードとは別ページ</text>
 
   <rect class="card" x="1190" y="195" width="230" height="140"/>
   <text class="card-title" x="1215" y="232">投稿編集</text>
@@ -126,6 +128,12 @@
   <text class="file" x="445" y="864">signup.html</text>
   <text class="note" x="445" y="887">登録完了後はメインマップへ</text>
 
+  <!-- In-map detail card is a UI state, not a ninth screen. -->
+  <rect class="in-map-card" x="410" y="365" width="360" height="80"/>
+  <text class="card-title" x="430" y="392">マップ上の投稿詳細カード</text>
+  <text class="note" x="430" y="414">PC：地図の右 ／ スマホ：下から表示</text>
+  <text class="note" x="430" y="434">別ページへは移動しない（画面内表示）</text>
+
   <!-- Problem mapping -->
   <rect class="panel" x="780" y="765" width="675" height="170"/>
   <text class="panel-title" x="810" y="803">解決する課題（要件定義書 3章）</text>
@@ -135,7 +143,7 @@
 
   <rect class="panel" x="45" y="965" width="1410" height="130"/>
   <text class="panel-title" x="75" y="1003">図の見方・画面ごとの役割</text>
-  <text class="panel-text" x="75" y="1040">各矢印には出発画面・行き先画面を結ぶ線と、遷移のきっかけを記載。破線は本人の投稿など条件付きの遷移。</text>
-  <text class="panel-text" x="75" y="1072">マップは未ログインでも閲覧できます。投稿・マイページなど認証が必要な操作ではログイン／新規登録へ誘導します。</text>
+  <text class="panel-text" x="75" y="1040">各矢印には遷移のきっかけを記載。マップのカードは画面内表示であり、独立した画面数には含めません。</text>
+  <text class="panel-text" x="75" y="1072">破線は本人の投稿など条件付きの遷移。投稿詳細ページはURL直接表示または投稿直後に利用します。</text>
   <text class="subtitle" x="60" y="1130">画面一覧・遷移は要件定義書 9章・11章に準拠。図は機能の実装完了を示すものではありません。</text>
 </svg>
