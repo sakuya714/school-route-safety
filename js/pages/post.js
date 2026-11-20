@@ -48,23 +48,4 @@ async function loadPost() {
   }
 }
 
-// 投稿者名を取れなくても、投稿詳細は「投稿者不明」として表示する。
-async function loadAuthorName(userId) {
-  if (!userId) {
-    return null;
-  }
-
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("display_name")
-    .eq("id", userId)
-    .maybeSingle();
-
-  if (error || !data) {
-    return null;
-  }
-
-  return data.display_name;
-}
-
 loadPost();
