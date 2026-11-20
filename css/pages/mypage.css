@@ -1,9 +1,15 @@
-/* マイページのプロフィール表示。 */
+/* マイページ（プロフィール・設定・ログアウト）。 */
+.mypage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+
 .mypage-profile {
   display: flex;
   align-items: center;
   gap: 16px;
-  max-width: 640px;
   padding: 20px;
   border: 1px solid var(--color-border);
   border-radius: 16px;
@@ -59,14 +65,66 @@
 }
 
 .mypage-status {
-  max-width: 640px;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: var(--color-surface);
   color: var(--color-text-sub);
   font-size: 14px;
+}
+
+/* 設定・ログアウトのボタン（1行ずつ並べる） */
+.mypage-actions {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.mypage-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mypage-action + .mypage-action {
+  border-top: 1px solid var(--color-border);
+}
+
+.mypage-action:hover {
+  background: var(--color-hover);
+}
+
+.mypage-action svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-text-sub);
+}
+
+.mypage-action-arrow {
+  margin-left: auto;
+  color: var(--color-text-sub);
+  font-size: 20px;
+}
+
+/* ログアウトは危険度の「高」と同じ赤で、ほかの操作と区別する */
+.mypage-action-logout,
+.mypage-action-logout svg {
+  color: var(--color-danger-high);
 }
 
 @media (min-width: 768px) {

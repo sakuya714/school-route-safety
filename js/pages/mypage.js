@@ -38,12 +38,14 @@ async function loadMyProfile() {
     mypageName.textContent = profile?.display_name?.trim() || "名前未設定";
 
     if (profile?.avatar_url) {
+      const fallback = mypageAvatar.firstElementChild; // 人のマーク
       const avatar = document.createElement("img");
       avatar.className = "mypage-avatar-image";
       avatar.src = profile.avatar_url;
       avatar.alt = "";
+      // 画像が読めなかったら、人のマークに戻す
       avatar.addEventListener("error", () => {
-        avatar.remove();
+        mypageAvatar.replaceChildren(fallback);
       });
       mypageAvatar.replaceChildren(avatar);
     }
