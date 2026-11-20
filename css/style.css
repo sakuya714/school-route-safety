@@ -576,6 +576,84 @@ a {
   display: none;
 }
 
+/* ---------- 投稿一覧のカード（js/post-card.js の createPostCard） ---------- */
+.post-card {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.post-card:hover {
+  border-color: var(--color-primary);
+  background: var(--color-hover);
+}
+
+.post-card-image {
+  flex: 0 0 104px;
+  width: 104px;
+  min-height: 112px;
+  object-fit: cover;
+  background: var(--color-panel);
+}
+
+.post-card-image-placeholder {
+  display: block;
+}
+
+.post-card-body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.post-card-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.post-card-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.post-card-title {
+  max-width: 100%;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.post-card-date {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+@media (min-width: 480px) {
+  .post-card-image {
+    flex-basis: 128px;
+    width: 128px;
+    min-height: 128px;
+  }
+}
+
 /* ---------- 仮ページ用（各ページを作り始めたら消してよい） ---------- */
 .placeholder {
   max-width: 640px;
