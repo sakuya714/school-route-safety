@@ -5,24 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>投稿詳細 | まもるーと</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages/post.css">
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
-<body>
+<body data-page="post">
   <main class="main">
-    <div class="placeholder">
-      <h1>投稿詳細ページ</h1>
-      <p>（仮）ここに投稿の詳細・いいね・通報を作る。要件定義書 9.5 / FR-06〜08</p>
-      <p>表示中の投稿ID：<span id="post-id"></span></p>
-      <ul>
-        <li><a id="edit-link" href="post-edit.html">この投稿を編集（仮リンク）</a></li>
-      </ul>
-      <script>
-        // URLの ?id=xxx から投稿IDを取り出す
-        const postId = new URLSearchParams(location.search).get("id");
-        document.getElementById("post-id").textContent = postId;
-        document.getElementById("edit-link").href = "post-edit.html?id=" + postId;
-      </script>
+    <div class="post-page">
+      <header class="post-page-header">
+        <p class="post-page-eyebrow">通学路の危険情報</p>
+        <h1>投稿詳細</h1>
+      </header>
+      <p id="post-status" class="post-status" role="status" aria-live="polite">投稿を読み込んでいます…</p>
+      <div id="post-detail" class="post-detail-card" aria-live="polite"></div>
     </div>
   </main>
 
@@ -32,5 +27,7 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/post-detail.js"></script>
+  <script src="js/pages/post.js"></script>
 </body>
 </html>

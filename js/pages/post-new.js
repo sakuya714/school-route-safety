@@ -62,8 +62,9 @@ function paintPin() {
   if (!selectedPin) {
     return;
   }
-  const level = form.elements["danger-level"].value;
-  selectedPin.setStyle({ fillColor: DANGER_LEVELS[level].color });
+  // 危険度がまだ選ばれていないときは灰色（選ぶと色が付く）
+  const level = DANGER_LEVELS[form.elements["danger-level"].value];
+  selectedPin.setStyle({ fillColor: level ? level.color : "#9AA3AD" });
 }
 
 // 危険度を選び直したら、ピンの色も変える
@@ -121,7 +122,7 @@ function validateForm() {
 
   if (!dangerLevel) {
     showValidationError("dangerLevel", form.querySelector(".danger-level-selector"), "危険度を選択してください。");
-    invalidFields.push(form.querySelector(".danger-level-selector"));
+    invalidFields.push(form.querySelector('input[name="danger-level"]')); // 最初のボタンにカーソルを合わせる
   }
 
   if (invalidFields.length > 0) {

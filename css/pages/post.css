@@ -1,0 +1,53 @@
+/* 投稿詳細ページ。カードの中身は共通の js/post-detail.js を使う。 */
+.post-page {
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+
+.post-page-header {
+  margin-bottom: 20px;
+}
+
+.post-page-eyebrow {
+  margin: 0 0 4px;
+  color: var(--color-primary-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.post-page-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.post-status {
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+}
+
+.post-detail-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.post-detail-card:empty {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .post-page-header {
+    margin-bottom: 24px;
+  }
+
+  .post-page-header h1 {
+    font-size: 28px;
+  }
+}

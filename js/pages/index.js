@@ -107,22 +107,6 @@ function movePinIntoView(pin) {
   map.panBy(now.subtract(target));
 }
 
-// 投稿者の表示名を取る。取れなかったら null
-async function loadAuthorName(userId) {
-  if (!supabaseClient || !userId) {
-    return null;
-  }
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("display_name")
-    .eq("id", userId)
-    .maybeSingle();
-  if (error || !data) {
-    return null;
-  }
-  return data.display_name;
-}
-
 // 閉じる：×ボタン・地図の何もないところを押す・Esc キー
 document.getElementById("post-panel-close").addEventListener("click", closePostPanel);
 // ピンをダブルクリック（2回タップ）すると、2回目は地図を押したことになるので、開いて0.4秒以内は閉じない
