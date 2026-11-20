@@ -33,8 +33,10 @@
             name="title"
             type="text"
             list="danger-title-options"
+            maxlength="50"
             placeholder="例：飛び出し注意 / 見通し注意"
             required
+            aria-describedby="title-error"
           >
           <datalist id="danger-title-options">
             <option value="飛び出し注意"></option>
@@ -44,18 +46,20 @@
             <option value="夜間注意"></option>
             <option value="その他"></option>
           </datalist>
+          <p id="title-error" class="field-error" role="alert"></p>
         </section>
 
         <section class="field-group">
           <span class="field-label">場所</span>
           <!-- 地図で選んだかどうかを表示する（js/pages/post-new.js が書き換える） -->
-          <p id="location-status" class="location-status">
+          <p id="location-status" class="location-status" tabindex="-1" aria-describedby="location-error">
             <span class="location-dot" aria-hidden="true"></span>
             <span id="location-text">まだ選ばれていません</span>
           </p>
           <!-- 緯度・経度は、地図を押すと自動で入る（入力欄は出さない）。保存に使う（#20） -->
           <input type="hidden" name="latitude">
           <input type="hidden" name="longitude">
+          <p id="location-error" class="field-error" role="alert"></p>
         </section>
 
         <section class="field-group">
@@ -66,14 +70,16 @@
             rows="5"
             placeholder="例：朝の登校時間に車がスピードを出しており、横断歩道付近で子どもが見えにくいです。"
             required
+            aria-describedby="content-error"
           ></textarea>
+          <p id="content-error" class="field-error" role="alert"></p>
         </section>
 
         <section class="field-group">
           <span class="field-label" id="danger-level-label">危険度</span>
-          <div class="danger-level-selector" role="radiogroup" aria-labelledby="danger-level-label">
+          <div class="danger-level-selector" role="radiogroup" aria-labelledby="danger-level-label" aria-describedby="danger-level-error">
             <label class="radio-pill danger-high">
-              <input type="radio" name="danger-level" value="high" checked>
+              <input type="radio" name="danger-level" value="high">
               <span>高</span>
             </label>
             <label class="radio-pill danger-medium">
@@ -85,6 +91,7 @@
               <span>低</span>
             </label>
           </div>
+          <p id="danger-level-error" class="field-error" role="alert"></p>
         </section>
 
         <section class="field-group">
