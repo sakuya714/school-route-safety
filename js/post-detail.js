@@ -10,6 +10,9 @@
 //
 // いいね（#30）・通報（#32）のボタンは、戻り値の中の .post-detail-actions に入れる。
 //   例）detail.querySelector(".post-detail-actions").append(likeButton);
+//
+// 投稿者の表示名は loadAuthorName(post.user_id) で取れる（取れなかったら null）。
+//   例）const name = await loadAuthorName(post.user_id);
 
 function createPostDetail(post, authorName) {
   const article = document.createElement("article");
@@ -67,4 +70,20 @@ function formatDate(value) {
     return "";
   }
   return new Date(value).toLocaleDateString("ja-JP");
+}
+
+// 投稿者の表示名を profiles テーブルから取る。取れなかったら null
+async function loadAuthorName(userId) {
+  if (!supabaseClient || !userId) {
+    return null;
+  }
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("display_name")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error || !data) {
+    return null;
+  }
+  return data.display_name;
 }
