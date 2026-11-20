@@ -1,0 +1,47 @@
+-- Issue #6: public image buckets with authenticated, per-user uploads.
+-- Run this file in the Supabase SQL Editor for the project, then commit it to keep
+-- the Storage configuration reproducible. Never use a service_role key in client code.
+
+-- Buckets are public for image delivery. The Storage API enforces the 5 MiB limit
+-- and MIME allowlist for uploads to these buckets.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values
+  (
+    'post-images',
+    'post-images',
+    true,
+    5242880,
+    array['image/jpeg', 'image/png', 'image/webp', 'image/gif']::text[]
+  ),
+  (
+    'avatars',
+    'avatars',
+    true,
+    5242880,
+    array['image/jpeg', 'image/png', 'image/webp', 'image/gif']::text[]
+  )
+on conflict (id) do update set
+  name = excluded.name,
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+-- Anyone may read objects in the public image buckets.
+drop policy if exists "Public can read images" on storage.objects;
+create policy "Public can read images"
+on storage.objects
+for select
+to anon, authenticated
+using (bucket_id in ('post-images', 'avatars'));
+
+-- Authenticated users may upload only into a folder named with their own user ID.
+-- Example object name: <auth.uid()>/photo.webp
+drop policy if exists "Users can upload images to own folder" on storage.objects;
+create policy "Users can upload images to own folder"
+on storage.objects
+for insert
+to authenticated
+with check (
+  bucket_id in ('post-images', 'avatars')
+  and (storage.foldername(name))[1] = (select auth.uid()::text)
+);
