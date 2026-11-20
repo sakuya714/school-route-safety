@@ -19,31 +19,23 @@
   --color-text: #2b2b2b; /* 文字 */
   --color-text-sub: #6b7280; /* 薄い文字（選ばれていないナビなど） */
   --color-primary: #3b9be0; /* 水色（投稿ボタンなどのアクセント。上に置くのは白いアイコン） */
-  --color-primary-deep: #1f78c1; /* 濃い水色（白文字のボタン） */
-  --color-primary-text: #1f78c1; /* 水色の文字（選択中のナビなど） */
-  --color-primary-light: #eaf5fd; /* ごく薄い水色（選択中の背景） */
-  --color-border: #e3e8ee; /* 線 */
-  --color-hover: rgba(0, 0, 0, 0.04); /* マウスを乗せたときの背景 */
-
-  /* 危険度の色（ライト・ダーク共通。アクセントの水色とは分ける）。JSでは js/danger.js を使う */
+  --color-primary-deep: #1f78c1; /* 水色の文字（選択中のナビなど） */
+  --color-primary-text: #1f78c1;
+  --color-primary-light: #eaf5fd;
+  --color-border: #e3e8ee;
+  --color-hover: rgba(0, 0, 0, 0.04);
   --color-danger-high: #e85b5b;
   --color-danger-medium: #f4b942;
   --color-danger-low: #5bae72;
-
-  /* 文字 */
-  --font-body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans",
-    "Noto Sans JP", "Yu Gothic", sans-serif;
-
-  /* ナビの大きさ */
+  --font-body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
   --topbar-height: 56px;
   --bottom-nav-height: 64px;
-  --rail-width: 64px; /* PCサイドバー：たたんだとき */
-  --sidebar-width: 240px; /* PCサイドバー：広げたとき */
-
+  --rail-width: 64px;
+  --sidebar-width: 240px;
   color-scheme: light;
 }
 
-/* ---------- 色：ダークモード（<html data-theme="dark"> のとき。js/theme.js が付ける） ---------- */
+/* ---------- 色：ダークモード ---------- */
 :root[data-theme="dark"] {
   --color-background: #262624;
   --color-surface: #2d2d2a;
@@ -56,7 +48,6 @@
   --color-primary-light: rgba(124, 192, 240, 0.14);
   --color-border: #3c3b36;
   --color-hover: rgba(255, 255, 255, 0.05);
-
   color-scheme: dark;
 }
 
@@ -74,7 +65,7 @@ body {
   font-family: var(--font-body);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "palt" 1; /* 日本語の字間を詰めて読みやすくする */
+  font-feature-settings: "palt" 1;
 }
 
 a {
@@ -87,18 +78,14 @@ a {
   border-radius: 4px;
 }
 
-/* hidden を付けた要素は必ず隠す */
 [hidden] {
   display: none !important;
 }
 
-/* ページの中身。ナビに隠れないよう上下に余白をとる */
 .main {
-  padding: calc(var(--topbar-height) + 16px) 16px
-    calc(var(--bottom-nav-height) + 24px);
+  padding: calc(var(--topbar-height) + 16px) 16px calc(var(--bottom-nav-height) + 24px);
 }
 
-/* アプリ名 */
 .app-name {
   font-weight: 800;
   font-size: 20px;
@@ -107,7 +94,6 @@ a {
   white-space: nowrap;
 }
 
-/* ログインボタン（未ログイン時だけ表示） */
 .login-button {
   padding: 6px 14px;
   border-radius: 999px;
@@ -119,7 +105,6 @@ a {
   text-decoration: none;
 }
 
-/* ログアウトボタン（ログイン中だけ表示）。ログインより控えめに枠線だけ */
 .logout-button {
   padding: 6px 14px;
   border: 1px solid var(--color-border);
@@ -158,7 +143,6 @@ a {
   gap: 8px;
 }
 
-/* テーマ切替ボタン（スマホ）：ライトのときは月、ダークのときは太陽を出す */
 .theme-toggle {
   width: 36px;
   height: 36px;
@@ -195,7 +179,7 @@ a {
   justify-content: space-around;
   background: var(--color-background);
   border-top: 1px solid var(--color-border);
-  padding-bottom: env(safe-area-inset-bottom); /* iPhoneの下のバーに重ならないように */
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .bottom-nav-link {
@@ -215,11 +199,10 @@ a {
   font-weight: 700;
 }
 
-/* 真ん中の投稿ボタン：水色の丸、ほかより一回り大きく（要件定義書 16.4） */
 .bottom-nav-post {
   width: 60px;
   height: 60px;
-  margin-top: -24px; /* ナビから少し飛び出させる */
+  margin-top: -24px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -233,19 +216,17 @@ a {
   background: var(--color-primary-deep);
 }
 
-/* ---------- PC：左サイドバー（スマホでは隠す） ---------- */
+/* ---------- PC：左サイドバー ---------- */
 .sidebar {
   display: none;
 }
 
-/* ---------- 画面幅 768px 以上（PC）だけ上書き ---------- */
 @media (min-width: 768px) {
   .topbar,
   .bottom-nav {
     display: none;
   }
 
-  /* ふだんは細い（≡とアイコンだけ） */
   .sidebar {
     position: fixed;
     top: 0;
@@ -262,17 +243,14 @@ a {
     border-right: 1px solid var(--color-border);
   }
 
-  /* 広げたとき（<html class="sidebar-open">。js/nav.js が付け外しする） */
   .sidebar-open .sidebar {
     width: var(--sidebar-width);
   }
 
-  /* 広げたときだけ見せる部分（名前・ログイン・テーマ切替） */
   :root:not(.sidebar-open) .sidebar-label {
     display: none;
   }
 
-  /* 本文はサイドバーの幅ぶん右にずらす。広げるとそのぶん縮む */
   .main {
     margin-left: var(--rail-width);
     padding: 40px 32px;
@@ -282,7 +260,6 @@ a {
     margin-left: var(--sidebar-width);
   }
 
-  /* 開け閉めのアニメーション（読み込んだ直後は動かさない） */
   .ready .sidebar {
     transition: width 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -299,7 +276,6 @@ a {
     gap: 8px;
   }
 
-  /* ハンバーガー（三本線） */
   .menu-button {
     flex: none;
     width: 40px;
@@ -344,7 +320,6 @@ a {
     white-space: nowrap;
   }
 
-  /* アイコンの大きさをそろえる（＋だけ下部ナビ用に大きく作ってあるため） */
   .sidebar-link svg {
     flex: none;
     width: 24px;
@@ -362,7 +337,6 @@ a {
     font-weight: 700;
   }
 
-  /* サイドバーの一番下：ログイン・テーマ切替 */
   .sidebar-foot {
     margin-top: auto;
     padding-top: 14px;
@@ -382,7 +356,6 @@ a {
     white-space: nowrap;
   }
 
-  /* ライト／ダークの切替ボタン */
   .theme-seg {
     display: flex;
     padding: 3px;
@@ -409,18 +382,16 @@ a {
   }
 }
 
-/* 動きを減らす設定の人にはアニメーションしない */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
   }
 }
 
-/* ---------- 地図（js/map.js の createMap で出す枠） ---------- */
-/* <div id="map" class="map"></div> のように使う。高さはページごとに変えてよい */
+/* ---------- 地図 ---------- */
 .map {
   position: relative;
-  z-index: 0; /* 地図の部品がナビより上に出ないようにする */
+  z-index: 0;
   width: 100%;
   height: 360px;
   border-radius: 16px;
@@ -428,9 +399,8 @@ a {
   border: 1px solid var(--color-border);
 }
 
-/* Leaflet の部品をアプリの色・フォントに合わせる */
 .map.leaflet-container {
-  background: var(--color-panel); /* 読み込み中に見える背景 */
+  background: var(--color-panel);
   font-family: var(--font-body);
 }
 
@@ -460,12 +430,11 @@ a {
   color: var(--color-text);
 }
 
-/* 「現在地」ボタン（js/map.js の addLocateButton）。アイコン＋文字の丸いボタンを地図の右下に浮かせる */
 .map .map-locate-button {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 44px; /* 指で押しやすい大きさ */
+  height: 44px;
   padding: 0 18px 0 14px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -480,7 +449,7 @@ a {
 }
 
 .map .map-locate-button svg {
-  color: var(--color-primary); /* アイコンは水色（現在地の印と同じ色） */
+  color: var(--color-primary);
 }
 
 .map .map-locate-button:hover {
@@ -492,12 +461,11 @@ a {
   cursor: wait;
 }
 
-/* 地図の上に数秒だけ出す案内（現在地が取れなかったときなど） */
 .map .map-message {
   position: absolute;
   top: 12px;
   left: 50%;
-  z-index: 1000; /* 地図の部品より上 */
+  z-index: 1000;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 32px);
@@ -511,12 +479,11 @@ a {
   line-height: 1.5;
 }
 
-/* ダークモード：地図の画像だけ色を反転して暗くする（ピンの色は変えない） */
 :root[data-theme="dark"] .map .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
 }
 
-/* ---------- 投稿の詳細（js/post-detail.js の createPostDetail）。マップのカードと post.html で使う ---------- */
+/* ---------- 投稿の詳細 ---------- */
 .post-detail-image {
   display: block;
   width: 100%;
@@ -550,7 +517,7 @@ a {
   font-size: 20px;
   font-weight: 800;
   line-height: 1.4;
-  overflow-wrap: anywhere; /* 長い文字でもはみ出さない */
+  overflow-wrap: anywhere;
 }
 
 .post-detail-meta {
@@ -561,11 +528,10 @@ a {
 
 .post-detail-text {
   margin: 0;
-  white-space: pre-wrap; /* 投稿者が入れた改行をそのまま出す */
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* いいね・通報のボタンを並べる場所（#30・#32） */
 .post-detail-actions {
   display: flex;
   gap: 8px;
@@ -576,7 +542,95 @@ a {
   display: none;
 }
 
-/* ---------- 仮ページ用（各ページを作り始めたら消してよい） ---------- */
+/* ---------- 投稿一覧カード（js/post-card.js の createPostCard） ---------- */
+.post-card {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.post-card:hover {
+  background: var(--color-hover);
+  transform: translateY(-2px);
+}
+
+.post-card-image {
+  flex: 0 0 96px;
+  width: 96px;
+  min-height: 104px;
+  object-fit: cover;
+  background: var(--color-panel);
+}
+
+.post-card-content {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.post-card-level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.post-card-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.post-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.post-card-date {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+@media (min-width: 768px) {
+  .post-card-image {
+    flex-basis: 120px;
+    width: 120px;
+    min-height: 112px;
+  }
+
+  .post-card-content {
+    padding: 14px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-card {
+    transition: none;
+  }
+}
+
+/* ---------- 仮ページ用 ---------- */
 .placeholder {
   max-width: 640px;
   padding: 24px;
