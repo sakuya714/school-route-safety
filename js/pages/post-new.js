@@ -14,6 +14,13 @@ const locationStatus = document.getElementById("location-status");
 const locationText = document.getElementById("location-text");
 let selectedPin = null; // 選んだ場所のピン（2回目からは動かすだけ）
 
+const validationMessages = {
+  title: document.getElementById("title-error"),
+  location: document.getElementById("location-error"),
+  content: document.getElementById("content-error"),
+  dangerLevel: document.getElementById("danger-level-error"),
+};
+
 // 地図を押したら、その場所を選ぶ
 map.on("click", (event) => {
   selectLocation(event.latlng);
@@ -39,6 +46,7 @@ function selectLocation(latlng) {
 
   locationStatus.classList.add("is-selected");
   locationText.textContent = "場所を選びました（押し直すと変更）";
+  clearValidationError("location", locationStatus);
 }
 
 // ピンの色を、選んでいる危険度の色にする（マップに出たときと同じ見た目）
@@ -52,5 +60,66 @@ function paintPin() {
 
 // 危険度を選び直したら、ピンの色も変える
 form.querySelectorAll('input[name="danger-level"]').forEach((radio) => {
-  radio.addEventListener("change", paintPin);
+  radio.addEventListener("change", () => {
+    paintPin();
+    clearValidationError("dangerLevel", form.querySelector(".danger-level-selector"));
+  });
+});
+
+function showValidationError(name, element, message) {
+  validationMessages[name].textContent = message;
+  element.setAttribute("aria-invalid", "true");
+}
+
+function clearValidationError(name, element) {
+  validationMessages[name].textContent = "";
+  element.removeAttribute("aria-invalid");
+}
+
+const titleInput = form.elements.title;
+const contentInput = form.elements.content;
+titleInput.addEventListener("input", () => clearValidationError("title", titleInput));
+contentInput.addEventListener("input", () => clearValidationError("content", contentInput));
+
+// Issue #19: 入力内容を検証し、不備があれば保存処理へ進まずエラーを表示する。
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const title = titleInput.value.trim();
+  const content = contentInput.value.trim();
+  const dangerLevel = form.querySelector('input[name="danger-level"]:checked');
+  const hasLocation = Boolean(form.elements.latitude.value && form.elements.longitude.value);
+  const invalidFields = [];
+
+  clearValidationError("title", titleInput);
+  clearValidationError("content", contentInput);
+  clearValidationError("location", locationStatus);
+  clearValidationError("dangerLevel", form.querySelector(".danger-level-selector"));
+
+  if (!title) {
+    showValidationError("title", titleInput, "タイトルを入力してください。");
+    invalidFields.push(titleInput);
+  } else if (title.length > 50) {
+    showValidationError("title", titleInput, "タイトルは50文字以内で入力してください。");
+    invalidFields.push(titleInput);
+  }
+
+  if (!hasLocation) {
+    showValidationError("location", locationStatus, "地図を押して場所を選択してください。");
+    invalidFields.push(locationStatus);
+  }
+
+  if (!content) {
+    showValidationError("content", contentInput, "危険情報を入力してください。");
+    invalidFields.push(contentInput);
+  }
+
+  if (!dangerLevel) {
+    showValidationError("dangerLevel", form.querySelector(".danger-level-selector"), "危険度を選択してください。");
+    invalidFields.push(form.querySelector(".danger-level-selector"));
+  }
+
+  if (invalidFields.length > 0) {
+    invalidFields[0].focus();
+  }
 });
