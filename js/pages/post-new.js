@@ -34,7 +34,7 @@ map.on("click", (event) => {
   selectLocation(event.latlng);
 });
 
-// 選んだ場所にピンを��てて、緯度・経度をフォームに入れる
+// 選んだ場所にピンを立てて、緯度・経度をフォームに入れる
 function selectLocation(latlng) {
   if (selectedPin) {
     selectedPin.setLatLng(latlng);
@@ -155,6 +155,7 @@ form.addEventListener("submit", async (event) => {
 
   submitButton.disabled = true;
   const originalButtonText = submitButton.textContent;
+  let saved = false;
   submitButton.textContent = "投稿中…";
 
   try {
@@ -183,13 +184,17 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
+    saved = true;
     location.href = `post.html?id=${encodeURIComponent(post.id)}`;
   } catch (error) {
     console.error("投稿の保存に失敗しました", error);
     submitStatus.textContent = "投稿を保存できませんでした。通信状態を確認して、もう一度お試しください。";
   } finally {
-    // 正常時は遷移する。失敗時には再送信できるようボタンを戻す。
-    submitButton.disabled = false;
-    submitButton.textContent = originalButtonText;
+    // 保存できたときは、ページが移るまでボタンを止めたままにする（2回押しで2件できないように）。
+    // 失敗したときだけ、もう一度送れるようにボタンを戻す。
+    if (!saved) {
+      submitButton.disabled = false;
+      submitButton.textContent = originalButtonText;
+    }
   }
 });
