@@ -1,0 +1,90 @@
+/* マイページのプロフィール表示。 */
+.mypage-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 640px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.mypage-avatar {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-panel);
+  color: var(--color-text-sub);
+}
+
+.mypage-avatar-image,
+.mypage-avatar-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.mypage-avatar-image {
+  display: block;
+  object-fit: cover;
+}
+
+.mypage-avatar-fallback {
+  width: 44px;
+  height: 44px;
+}
+
+.mypage-profile-text {
+  min-width: 0;
+}
+
+.mypage-profile-label {
+  margin: 0 0 2px;
+  color: var(--color-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mypage-profile h1 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.mypage-status {
+  max-width: 640px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  .mypage-profile {
+    padding: 24px;
+  }
+
+  .mypage-avatar {
+    width: 88px;
+    height: 88px;
+  }
+
+  .mypage-avatar-fallback {
+    width: 52px;
+    height: 52px;
+  }
+
+  .mypage-profile h1 {
+    font-size: 24px;
+  }
+}
