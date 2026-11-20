@@ -1,7 +1,7 @@
 // 投稿ページ（post-new.html）の動き。
 // 地図を押すと、その場所にピンが立ち、緯度・経度がフォームに入る（Issue #18）。
 // 緯度・経度の入力欄は出さない（利用者は数字を知らないので、地図で選ぶだけにする）。
-// DBへの保存は Issue #20 で追加する。
+// 入力を検証して posts に保存し、成功したら投稿詳細へ移動する（Issue #19・#20）。
 // （要件定義書「9.4 投稿ページ」「22.2 地点指定UI」）
 
 const map = createMap("post-map");
@@ -12,6 +12,7 @@ addLocateButton(map);
 const form = document.querySelector(".post-form");
 const locationStatus = document.getElementById("location-status");
 const locationText = document.getElementById("location-text");
+const submitButton = form.querySelector('button[type="submit"]');
 let selectedPin = null; // 選んだ場所のピン（2回目からは動かすだけ）
 
 const validationMessages = {
@@ -20,6 +21,13 @@ const validationMessages = {
   content: document.getElementById("content-error"),
   dangerLevel: document.getElementById("danger-level-error"),
 };
+
+// 保存エラーを入力内容の近くに表示する。画面遷移するまではフォームの値を保持する。
+const submitStatus = document.createElement("p");
+submitStatus.className = "field-error";
+submitStatus.setAttribute("role", "alert");
+submitStatus.setAttribute("aria-live", "polite");
+submitButton.before(submitStatus);
 
 // 地図を押したら、その場所を選ぶ
 map.on("click", (event) => {
@@ -82,10 +90,7 @@ const contentInput = form.elements.content;
 titleInput.addEventListener("input", () => clearValidationError("title", titleInput));
 contentInput.addEventListener("input", () => clearValidationError("content", contentInput));
 
-// Issue #19: 入力内容を検証し、不備があれば保存処理へ進まずエラーを表示する。
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-
+function validateForm() {
   const title = titleInput.value.trim();
   const content = contentInput.value.trim();
   const dangerLevel = form.querySelector('input[name="danger-level"]:checked');
@@ -122,5 +127,74 @@ form.addEventListener("submit", (event) => {
 
   if (invalidFields.length > 0) {
     invalidFields[0].focus();
+    return null;
+  }
+
+  return { title, content, dangerLevel: dangerLevel.value };
+}
+
+// Issue #19・#20: 検証後に投稿を保存し、成功したら詳細ページへ移動する。
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  submitStatus.textContent = "";
+
+  // クリック連打や処理中の再送信による重複投稿を防ぐ。
+  if (submitButton.disabled) {
+    return;
+  }
+
+  const values = validateForm();
+  if (!values) {
+    return;
+  }
+
+  if (!supabaseClient) {
+    submitStatus.textContent = "投稿を保存できません。DBの接続設定を確認してください。";
+    return;
+  }
+
+  submitButton.disabled = true;
+  const originalButtonText = submitButton.textContent;
+  let saved = false;
+  submitButton.textContent = "投稿中…";
+
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      submitStatus.textContent = "ログイン状態を確認できません。ログインし直してから、もう一度お試しください。";
+      return;
+    }
+
+    const { data: post, error } = await supabaseClient
+      .from("posts")
+      .insert({
+        user_id: user.id,
+        title: values.title,
+        description: values.content,
+        danger_level: values.dangerLevel,
+        latitude: Number(form.elements.latitude.value),
+        longitude: Number(form.elements.longitude.value),
+      })
+      .select("id")
+      .single();
+
+    if (error || !post) {
+      console.error("投稿の保存に失敗しました", error);
+      submitStatus.textContent = "投稿を保存できませんでした。時間をおいて、もう一度お試しください。";
+      return;
+    }
+
+    saved = true;
+    location.href = `post.html?id=${encodeURIComponent(post.id)}`;
+  } catch (error) {
+    console.error("投稿の保存に失敗しました", error);
+    submitStatus.textContent = "投稿を保存できませんでした。通信状態を確認して、もう一度お試しください。";
+  } finally {
+    // 保存できたときは、ページが移るまでボタンを止めたままにする（2回押しで2件できないように）。
+    // 失敗したときだけ、もう一度送れるようにボタンを戻す。
+    if (!saved) {
+      submitButton.disabled = false;
+      submitButton.textContent = originalButtonText;
+    }
   }
 });
