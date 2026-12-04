@@ -40,7 +40,9 @@ async function loadPost() {
     }
 
     const authorName = await loadAuthorName(post.user_id);
-    postDetail.replaceChildren(createPostDetail(post, authorName));
+    const detail = createPostDetail(post, authorName);
+    detail.querySelector(".post-detail-actions").append(await createLikeButton(post.id));
+    postDetail.replaceChildren(detail);
     postStatus.hidden = true;
   } catch (error) {
     console.error("投稿の読み込みに失敗しました", error);
