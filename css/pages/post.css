@@ -42,6 +42,29 @@
   display: none;
 }
 
+.post-delete-button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-danger-high);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-danger-high);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.post-delete-button:hover {
+  background: var(--color-danger-high);
+  color: #ffffff;
+}
+
+.post-delete-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 @media (min-width: 768px) {
   .post-page-header {
     margin-bottom: 24px;
