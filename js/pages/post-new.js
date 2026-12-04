@@ -1,19 +1,22 @@
 // 投稿ページ（post-new.html）の動き。
 // 地図を押すと、その場所にピンが立ち、緯度・経度がフォームに入る（Issue #18）。
 // 緯度・経度の入力欄は出さない（利用者は数字を知らないので、地図で選ぶだけにする）。
-// 入力を検証して posts に保存し、成功したら投稿詳細へ移動する（Issue #19・#20）。
-// （要件定義書「9.4 投稿ページ」「22.2 地点指定UI」）
+// 入力を検証して posts に保存し、成功したら投稿詳細へ移動する（Issue #19・#20・#21）。
 
 const map = createMap("post-map");
-
-// 右下の「現在地」ボタン。押すと自分の位置に地図が移るので、そこから場所を選べる
 addLocateButton(map);
 
 const form = document.querySelector(".post-form");
 const locationStatus = document.getElementById("location-status");
 const locationText = document.getElementById("location-text");
 const submitButton = form.querySelector('button[type="submit"]');
-let selectedPin = null; // 選んだ場所のピン（2回目からは動かすだけ）
+const imageInput = document.getElementById("post-image");
+const imagePreview = document.getElementById("post-image-preview");
+const imagePreviewEmpty = document.getElementById("post-image-preview-empty");
+const imageError = document.getElementById("post-image-error");
+let selectedPin = null;
+let selectedImage = null;
+let previewUrl = null;
 
 const validationMessages = {
   title: document.getElementById("title-error"),
@@ -22,52 +25,39 @@ const validationMessages = {
   dangerLevel: document.getElementById("danger-level-error"),
 };
 
-// 保存エラーを入力内容の近くに表示する。画面遷移するまではフォームの値を保持する。
 const submitStatus = document.createElement("p");
 submitStatus.className = "field-error";
 submitStatus.setAttribute("role", "alert");
 submitStatus.setAttribute("aria-live", "polite");
 submitButton.before(submitStatus);
 
-// 地図を押したら、その場所を選ぶ
-map.on("click", (event) => {
-  selectLocation(event.latlng);
-});
+map.on("click", (event) => selectLocation(event.latlng));
 
-// 選んだ場所にピンを立てて、緯度・経度をフォームに入れる
 function selectLocation(latlng) {
   if (selectedPin) {
     selectedPin.setLatLng(latlng);
   } else {
     selectedPin = L.circleMarker(latlng, {
       radius: 11,
-      color: "#ffffff", // ふち（地図の上で目立たせる）
+      color: "#ffffff",
       weight: 3,
       fillOpacity: 1,
     }).addTo(map);
     paintPin();
   }
-
-  // 保存に使う値（小数6けた＝約10cm単位で十分）
   form.elements.latitude.value = latlng.lat.toFixed(6);
   form.elements.longitude.value = latlng.lng.toFixed(6);
-
   locationStatus.classList.add("is-selected");
   locationText.textContent = "場所を選びました（押し直すと変更）";
   clearValidationError("location", locationStatus);
 }
 
-// ピンの色を、選んでいる危険度の色にする（マップに出たときと同じ見た目）
 function paintPin() {
-  if (!selectedPin) {
-    return;
-  }
-  // 危険度がまだ選ばれていないときは灰色（選ぶと色が付く）
+  if (!selectedPin) return;
   const level = DANGER_LEVELS[form.elements["danger-level"].value];
   selectedPin.setStyle({ fillColor: level ? level.color : "#9AA3AD" });
 }
 
-// 危険度を選び直したら、ピンの色も変える
 form.querySelectorAll('input[name="danger-level"]').forEach((radio) => {
   radio.addEventListener("change", () => {
     paintPin();
@@ -90,6 +80,42 @@ const contentInput = form.elements.content;
 titleInput.addEventListener("input", () => clearValidationError("title", titleInput));
 contentInput.addEventListener("input", () => clearValidationError("content", contentInput));
 
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files && imageInput.files[0];
+  selectedImage = null;
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+  imagePreview.removeAttribute("src");
+  imagePreview.hidden = true;
+  imagePreviewEmpty.hidden = false;
+  imageError.textContent = "";
+  imageInput.removeAttribute("aria-invalid");
+
+  if (!file) return;
+
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedTypes.includes(file.type)) {
+    imageError.textContent = "JPEG・PNG・WebP形式の画像だけ選択できます。";
+    imageInput.setAttribute("aria-invalid", "true");
+    imageInput.value = "";
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    imageError.textContent = "画像は5MB以下にしてください。";
+    imageInput.setAttribute("aria-invalid", "true");
+    imageInput.value = "";
+    return;
+  }
+
+  selectedImage = file;
+  previewUrl = URL.createObjectURL(file);
+  imagePreview.src = previewUrl;
+  imagePreview.hidden = false;
+  imagePreviewEmpty.hidden = true;
+});
+
 function validateForm() {
   const title = titleInput.value.trim();
   const content = contentInput.value.trim();
@@ -109,45 +135,51 @@ function validateForm() {
     showValidationError("title", titleInput, "タイトルは50文字以内で入力してください。");
     invalidFields.push(titleInput);
   }
-
   if (!hasLocation) {
     showValidationError("location", locationStatus, "地図を押して場所を選択してください。");
     invalidFields.push(locationStatus);
   }
-
   if (!content) {
     showValidationError("content", contentInput, "危険情報を入力してください。");
     invalidFields.push(contentInput);
   }
-
   if (!dangerLevel) {
     showValidationError("dangerLevel", form.querySelector(".danger-level-selector"), "危険度を選択してください。");
-    invalidFields.push(form.querySelector('input[name="danger-level"]')); // 最初のボタンにカーソルを合わせる
+    invalidFields.push(form.querySelector('input[name="danger-level"]'));
   }
-
+  if (imageInput.getAttribute("aria-invalid") === "true") {
+    invalidFields.push(imageInput);
+  }
   if (invalidFields.length > 0) {
     invalidFields[0].focus();
     return null;
   }
-
   return { title, content, dangerLevel: dangerLevel.value };
 }
 
-// Issue #19・#20: 検証後に投稿を保存し、成功したら詳細ページへ移動する。
+async function uploadPostImage(userId) {
+  if (!selectedImage) return null;
+
+  const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+  const id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const path = `${userId}/${id}.${extensions[selectedImage.type]}`;
+  const { error: uploadError } = await supabaseClient.storage
+    .from("post-images")
+    .upload(path, selectedImage, { contentType: selectedImage.type, upsert: false });
+
+  if (uploadError) throw uploadError;
+  const { data } = supabaseClient.storage.from("post-images").getPublicUrl(path);
+  return { path, url: data.publicUrl };
+}
+
 form.addEventListener("submit", async (event) => {
+  event.preventEvent && event.preventEvent();
   event.preventDefault();
   submitStatus.textContent = "";
-
-  // クリック連打や処理中の再送信による重複投稿を防ぐ。
-  if (submitButton.disabled) {
-    return;
-  }
+  if (submitButton.disabled) return;
 
   const values = validateForm();
-  if (!values) {
-    return;
-  }
-
+  if (!values) return;
   if (!supabaseClient) {
     submitStatus.textContent = "投稿を保存できません。DBの接続設定を確認してください。";
     return;
@@ -156,6 +188,7 @@ form.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   const originalButtonText = submitButton.textContent;
   let saved = false;
+  let uploadedImage = null;
   submitButton.textContent = "投稿中…";
 
   try {
@@ -165,6 +198,7 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
+    uploadedImage = await uploadPostImage(user.id);
     const { data: post, error } = await supabaseClient
       .from("posts")
       .insert({
@@ -174,11 +208,15 @@ form.addEventListener("submit", async (event) => {
         danger_level: values.dangerLevel,
         latitude: Number(form.elements.latitude.value),
         longitude: Number(form.elements.longitude.value),
+        image_url: uploadedImage ? uploadedImage.url : null,
       })
       .select("id")
       .single();
 
     if (error || !post) {
+      if (uploadedImage) {
+        await supabaseClient.storage.from("post-images").remove([uploadedImage.path]);
+      }
       console.error("投稿の保存に失敗しました", error);
       submitStatus.textContent = "投稿を保存できませんでした。時間をおいて、もう一度お試しください。";
       return;
@@ -187,14 +225,19 @@ form.addEventListener("submit", async (event) => {
     saved = true;
     location.href = `post.html?id=${encodeURIComponent(post.id)}`;
   } catch (error) {
+    if (uploadedImage) {
+      await supabaseClient.storage.from("post-images").remove([uploadedImage.path]);
+    }
     console.error("投稿の保存に失敗しました", error);
-    submitStatus.textContent = "投稿を保存できませんでした。通信状態を確認して、もう一度お試しください。";
+    submitStatus.textContent = "画像をアップロードできませんでした。通信状態とストレージ設定を確認して、もう一度お試しください。";
   } finally {
-    // 保存できたときは、ページが移るまでボタンを止めたままにする（2回押しで2件できないように）。
-    // 失敗したときだけ、もう一度送れるようにボタンを戻す。
     if (!saved) {
       submitButton.disabled = false;
       submitButton.textContent = originalButtonText;
     }
   }
+});
+
+window.addEventListener("beforeunload", () => {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
 });

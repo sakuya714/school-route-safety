@@ -7,14 +7,11 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages/post-new.css">
-  <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
 <body data-page="post">
   <main class="main">
-    <!-- PC：左に地図、右にフォーム ／ スマホ：上に地図、下にフォーム -->
     <div class="post-new">
-      <!-- 場所を選ぶ地図（js/pages/post-new.js。押した場所にピンが立つ） -->
       <section class="post-new-map-area" aria-label="場所を選ぶ地図">
         <div id="post-map" class="map post-new-map"></div>
         <p class="post-new-map-hint">地図を押して場所を選ぶ</p>
@@ -28,16 +25,7 @@
 
         <section class="field-group">
           <label for="post-title">タイトル</label>
-          <input
-            id="post-title"
-            name="title"
-            type="text"
-            list="danger-title-options"
-            maxlength="50"
-            placeholder="例：飛び出し注意 / 見通し注意"
-            required
-            aria-describedby="title-error"
-          >
+          <input id="post-title" name="title" type="text" list="danger-title-options" maxlength="50" placeholder="例：飛び出し注意 / 見通��注意" required aria-describedby="title-error">
           <datalist id="danger-title-options">
             <option value="飛び出し注意"></option>
             <option value="事故多発"></option>
@@ -51,12 +39,10 @@
 
         <section class="field-group">
           <span class="field-label">場所</span>
-          <!-- 地図で選んだかどうかを表示する（js/pages/post-new.js が書き換える） -->
           <p id="location-status" class="location-status" tabindex="-1" aria-describedby="location-error">
             <span class="location-dot" aria-hidden="true"></span>
             <span id="location-text">まだ選ばれていません</span>
           </p>
-          <!-- 緯度・経度は、地図を押すと自動で入る（入力欄は出さない）。保存に使う（#20） -->
           <input type="hidden" name="latitude">
           <input type="hidden" name="longitude">
           <p id="location-error" class="field-error" role="alert"></p>
@@ -64,43 +50,32 @@
 
         <section class="field-group">
           <label for="post-content">危険情報</label>
-          <textarea
-            id="post-content"
-            name="content"
-            rows="5"
-            placeholder="例：朝の登校時間に車がスピードを出しており、横断歩道付近で子どもが見えにくいです。"
-            required
-            aria-describedby="content-error"
-          ></textarea>
+          <textarea id="post-content" name="content" rows="5" placeholder="例：朝の登校時間に車がスピードを出しており、横断歩道付近で子どもが見えにくいです。" required aria-describedby="content-error"></textarea>
           <p id="content-error" class="field-error" role="alert"></p>
         </section>
 
         <section class="field-group">
           <span class="field-label" id="danger-level-label">危険度</span>
           <div class="danger-level-selector" role="radiogroup" aria-labelledby="danger-level-label" aria-describedby="danger-level-error">
-            <label class="radio-pill danger-high">
-              <input type="radio" name="danger-level" value="high">
-              <span>高</span>
-            </label>
-            <label class="radio-pill danger-medium">
-              <input type="radio" name="danger-level" value="medium">
-              <span>中</span>
-            </label>
-            <label class="radio-pill danger-low">
-              <input type="radio" name="danger-level" value="low">
-              <span>低</span>
-            </label>
+            <label class="radio-pill danger-high"><input type="radio" name="danger-level" value="high"><span>高</span></label>
+            <label class="radio-pill danger-medium"><input type="radio" name="danger-level" value="medium"><span>中</span></label>
+            <label class="radio-pill danger-low"><input type="radio" name="danger-level" value="low"><span>低</span></label>
           </div>
           <p id="danger-level-error" class="field-error" role="alert"></p>
         </section>
 
         <section class="field-group">
-          <label for="post-image">画像</label>
+          <label for="post-image">画像（任意）</label>
           <label class="upload-box" for="post-image">
-            <input id="post-image" name="image" type="file" accept="image/*">
+            <input id="post-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
             <span class="upload-label">画像を選択</span>
           </label>
-          <p class="helper-text">危険な場所の様子や状況が分かる画像があれば追加できます。</p>
+          <div class="post-image-preview" aria-live="polite">
+            <p id="post-image-preview-empty" class="helper-text">画像は選択されていません。</p>
+            <img id="post-image-preview" alt="選択した画像のプレビュー" hidden>
+          </div>
+          <p id="post-image-error" class="field-error" role="alert"></p>
+          <p class="helper-text">JPEG・PNG・WebP、5MB以下。</p>
         </section>
 
         <button type="submit" class="submit-button">投稿する</button>
@@ -108,19 +83,14 @@
     </div>
   </main>
 
-  <!-- 共通の読み込み（順番を変えないこと） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
-  <!-- 地図 -->
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/map.js"></script>
   <script src="js/pages/post-new.js"></script>
-  <!-- ログインが必要なページ：未ログインなら login.html へ -->
-  <script>
-    requireLogin();
-  </script>
+  <script>requireLogin();</script>
 </body>
 </html>
