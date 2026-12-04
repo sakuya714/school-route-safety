@@ -6,7 +6,6 @@
   <title>マイページ | まもるーと</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages/mypage.css">
-  <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
 <body data-page="mypage">
@@ -25,10 +24,19 @@
       </section>
       <p id="mypage-status" class="mypage-status" role="status" aria-live="polite">プロフィールを読み込んでいます…</p>
 
-      <!-- 設定・ログアウト（要件定義書 9.7「マイページ内の操作配置」） -->
+      <section class="mypage-posts" aria-labelledby="mypage-posts-heading">
+        <h2 id="mypage-posts-heading" class="mypage-posts-heading">投稿一覧</h2>
+        <div class="mypage-tabs" role="tablist" aria-label="投稿一覧の種類">
+          <button type="button" class="mypage-tab is-active" id="my-posts-tab" role="tab" aria-selected="true" aria-controls="mypage-posts-list" data-post-list="mine">自分の投稿</button>
+          <button type="button" class="mypage-tab" id="liked-posts-tab" role="tab" aria-selected="false" aria-controls="mypage-posts-list" data-post-list="liked">いいねした投稿</button>
+        </div>
+        <p id="mypage-posts-status" class="mypage-posts-status" role="status" aria-live="polite">投稿を読み込んでいます…</p>
+        <div id="mypage-posts-list" class="mypage-posts-list" role="tabpanel" aria-labelledby="my-posts-tab"></div>
+      </section>
+
       <nav class="mypage-actions" aria-label="アカウント">
         <a class="mypage-action" href="settings.html">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4ZM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7Z" fill="currentColor" transform="translate(-1 0)"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8 4a8 8 0 0 0-.1-1.3l1.5-1.2-1.5-2.6-1.8.7a7 7 0 0 0-2.2-1.3L15.6 4h-3.2l-.3 2.3a7 7 0 0 0-2.2 1.3l-1.8-.7-1.5 2.6 1.5 1.2a8 8 0 0 0 0 2l-1.5 1.2 1.5 2.6 1.8-.7a7 7 0 0 0 2.2 1.3l.3 2.3h3.2l.3-2.3a7 7 0 0 0 2.2-1.3l1.8.7 1.5-2.6-1.5-1.2A8 8 0 0 0 20 12Z" fill="currentColor"/></svg>
           <span>設定</span>
           <span class="mypage-action-arrow" aria-hidden="true">›</span>
         </a>
@@ -40,12 +48,12 @@
     </div>
   </main>
 
-  <!-- 共通の読み込み（順番を変えないこと） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/post-card.js"></script>
   <script src="js/pages/mypage.js"></script>
 </body>
 </html>
