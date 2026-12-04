@@ -1,13 +1,6 @@
 // メインマップ（index.html）の動き。
-// 尼崎市が中心の地図を出し、DBの投稿を危険度の色のピンで表示する。
-// （要件定義書「9.3 メインマップ」「FR-05 地図表示」）
-
 const map = createMap("map");
-
-// 右下の「現在地」ボタン（Issue #42）
 addLocateButton(map);
-
-// --- 投稿のピン（Issue #14） ---
 
 const pinGroups = {};
 Object.keys(DANGER_LEVELS).forEach((level) => {
@@ -40,7 +33,6 @@ function showPosts(posts) {
   });
 }
 
-// --- 投稿の詳細カード（Issue #16） ---
 const postPanel = document.getElementById("post-panel");
 const postPanelContent = document.getElementById("post-panel-content");
 let selectedPin = null;
@@ -48,7 +40,9 @@ let panelOpenedAt = 0;
 
 async function renderPostPanel(post, authorName) {
   const detail = createPostDetail(post, authorName);
-  detail.querySelector(".post-detail-actions").append(await createLikeButton(post.id));
+  const actions = detail.querySelector(".post-detail-actions");
+  actions.append(await createLikeButton(post.id));
+  actions.append(await createReportButton(post.id));
   postPanelContent.replaceChildren(detail);
 }
 
@@ -61,9 +55,7 @@ async function openPostPanel(post, pin) {
   movePinIntoView(pin);
 
   const authorName = await loadAuthorName(post.user_id);
-  if (authorName && selectedPin === pin) {
-    await renderPostPanel(post, authorName);
-  }
+  if (authorName && selectedPin === pin) await renderPostPanel(post, authorName);
 }
 
 function closePostPanel() {
@@ -98,7 +90,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closePostPanel();
 });
 
-// 危険度の凡例と絞り込み（Issue #15・#41）
 function addLegend() {
   const Legend = L.Control.extend({
     options: { position: "bottomleft" },
@@ -116,7 +107,6 @@ function addLegend() {
         checkbox.style.setProperty("--level-color", level.color);
         checkbox.setAttribute("aria-label", `危険度「${level.label}」のピンを表示する`);
         checkbox.addEventListener("change", () => toggleDangerLevel(key, checkbox.checked));
-
         const name = L.DomUtil.create("span", "", item);
         name.textContent = level.label;
       });
@@ -129,9 +119,8 @@ function addLegend() {
 }
 
 function toggleDangerLevel(level, show) {
-  if (show) {
-    map.addLayer(pinGroups[level]);
-  } else {
+  if (show) map.addLayer(pinGroups[level]);
+  else {
     if (selectedPin && pinGroups[level].hasLayer(selectedPin)) closePostPanel();
     map.removeLayer(pinGroups[level]);
   }

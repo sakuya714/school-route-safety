@@ -1,6 +1,4 @@
-// 投稿詳細ページ（post.html）の動き。
-// URL の id で投稿を1件読み込み、共通の createPostDetail() で表示する。
-
+// 投稿詳細ページ（post.html）。
 const postDetail = document.getElementById("post-detail");
 const postStatus = document.getElementById("post-status");
 const postId = new URLSearchParams(location.search).get("id");
@@ -11,15 +9,8 @@ function showPostStatus(message) {
 }
 
 async function loadPost() {
-  if (!postId) {
-    showPostStatus("投稿が見つかりません");
-    return;
-  }
-
-  if (!supabaseClient) {
-    showPostStatus("投稿を読み込めませんでした。DBの接続設定を確認してください。");
-    return;
-  }
+  if (!postId) return showPostStatus("投稿が見つかりません");
+  if (!supabaseClient) return showPostStatus("投稿を読み込めませんでした。DBの接続設定を確認してください。");
 
   try {
     const { data: post, error } = await supabaseClient
@@ -28,20 +19,14 @@ async function loadPost() {
       .eq("id", postId)
       .maybeSingle();
 
-    if (error) {
-      console.error("投稿の読み込みに失敗しました", error);
-      showPostStatus("投稿を読み込めませんでした。時間をおいて、ページを再読み込みしてください。");
-      return;
-    }
-
-    if (!post) {
-      showPostStatus("投稿が見つかりません");
-      return;
-    }
+    if (error) throw error;
+    if (!post) return showPostStatus("投稿が見つかりません");
 
     const authorName = await loadAuthorName(post.user_id);
     const detail = createPostDetail(post, authorName);
-    detail.querySelector(".post-detail-actions").append(await createLikeButton(post.id));
+    const actions = detail.querySelector(".post-detail-actions");
+    actions.append(await createLikeButton(post.id));
+    actions.append(await createReportButton(post.id));
     postDetail.replaceChildren(detail);
     postStatus.hidden = true;
   } catch (error) {
