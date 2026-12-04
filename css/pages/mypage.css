@@ -1,4 +1,4 @@
-/* マイページのプロフィール表示。 */
+/* マイページのプロフィール表示と投稿一覧。 */
 .mypage-profile {
   display: flex;
   align-items: center;
@@ -58,7 +58,8 @@
   line-height: 1.4;
 }
 
-.mypage-status {
+.mypage-status,
+.mypage-posts-status {
   max-width: 640px;
   margin: 12px 0 0;
   padding: 12px 14px;
@@ -67,6 +68,25 @@
   background: var(--color-surface);
   color: var(--color-text-sub);
   font-size: 14px;
+}
+
+.mypage-posts {
+  max-width: 640px;
+  margin-top: 24px;
+}
+
+.mypage-posts h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.mypage-posts-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mypage-posts-list:empty {
+  display: none;
 }
 
 @media (min-width: 768px) {
@@ -85,6 +105,10 @@
   }
 
   .mypage-profile h1 {
+    font-size: 24px;
+  }
+
+  .mypage-posts h2 {
     font-size: 24px;
   }
 }

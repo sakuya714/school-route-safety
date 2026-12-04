@@ -23,6 +23,12 @@
       </div>
     </section>
     <p id="mypage-status" class="mypage-status" role="status" aria-live="polite">プロフィールを読み込んでいます…</p>
+
+    <section class="mypage-posts" aria-labelledby="mypage-posts-title">
+      <h2 id="mypage-posts-title">自分の投稿</h2>
+      <p id="mypage-posts-status" class="mypage-posts-status" role="status" aria-live="polite">投稿を読み込んでいます…</p>
+      <div id="mypage-posts-list" class="mypage-posts-list"></div>
+    </section>
   </main>
 
   <!-- 共通の読み込み（順番を変えないこと） -->
@@ -31,6 +37,7 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/post-card.js"></script>
   <script src="js/pages/mypage.js"></script>
 </body>
 </html>
