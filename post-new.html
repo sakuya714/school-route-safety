@@ -95,12 +95,18 @@
         </section>
 
         <section class="field-group">
-          <label for="post-image">画像</label>
+          <label for="post-image">画像（任意）</label>
           <label class="upload-box" for="post-image">
-            <input id="post-image" name="image" type="file" accept="image/*">
+            <input id="post-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="post-image-error">
             <span class="upload-label">画像を選択</span>
           </label>
-          <p class="helper-text">危険な場所の様子や状況が分かる画像があれば追加できます。</p>
+          <!-- 選んだ画像のプレビュー（js/pages/post-new.js が書き換える。Issue #21） -->
+          <div class="post-image-preview" aria-live="polite">
+            <p id="post-image-preview-empty" class="helper-text">画像は選択されていません。</p>
+            <img id="post-image-preview" alt="選択した画像のプレビュー" hidden>
+          </div>
+          <p id="post-image-error" class="field-error" role="alert"></p>
+          <p class="helper-text">危険な場所の様子や状況が分かる画像があれば追加できます（JPEG・PNG・WebP、5MB以下）。</p>
         </section>
 
         <button type="submit" class="submit-button">投稿する</button>
