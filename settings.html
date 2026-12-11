@@ -5,18 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>設定 | まもるーと</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages/settings.css">
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
 <body data-page="mypage">
   <main class="main">
-    <div class="placeholder">
-      <h1>設定ページ</h1>
-      <p>（仮）ここに表示名・アイコンの変更を作る。要件定義書 9.8 / FR-13</p>
-      <ul>
-        <li><a href="mypage.html">マイページへ戻る</a></li>
-      </ul>
-    </div>
+    <section class="settings-page" aria-labelledby="settings-title">
+      <header class="settings-header">
+        <h1 id="settings-title">設定</h1>
+        <p>プロフィールの表示名を変更できます。</p>
+      </header>
+
+      <form id="display-name-form" class="settings-form" novalidate>
+        <div class="settings-field">
+          <label for="display-name">表示名</label>
+          <input
+            id="display-name"
+            name="display_name"
+            type="text"
+            maxlength="30"
+            autocomplete="nickname"
+            required
+            aria-describedby="display-name-help display-name-error"
+          >
+          <p id="display-name-help" class="settings-help">30文字以内で入力してください。</p>
+          <p id="display-name-error" class="settings-error" role="alert"></p>
+        </div>
+
+        <p id="settings-status" class="settings-status" role="status" aria-live="polite" hidden></p>
+        <button id="save-display-name" class="settings-submit" type="submit">保存する</button>
+        <a class="settings-back" href="mypage.html">マイページへ戻る</a>
+      </form>
+    </section>
   </main>
 
   <!-- 共通の読み込み（順番を変えないこと） -->
@@ -25,9 +46,8 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/pages/settings.js"></script>
   <!-- ログインが必要なページ：未ログインなら login.html へ -->
-  <script>
-    requireLogin();
-  </script>
+  <script>requireLogin();</script>
 </body>
 </html>
