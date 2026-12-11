@@ -1,0 +1,36 @@
+/* 投稿編集ページ */
+.post-edit-page .post-form {
+  min-width: 0;
+}
+
+.post-edit-form {
+  display: grid;
+  gap: 22px;
+}
+
+.edit-status {
+  margin: 0;
+  color: var(--color-text-sub);
+}
+
+.post-edit-image {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  object-fit: contain;
+  background: var(--color-panel);
+}
+
+.post-edit-back {
+  justify-self: center;
+  color: var(--color-primary-text);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .post-edit-page {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+}

@@ -4,32 +4,82 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>投稿編集 | まもるーと</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
-  <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
+  <link rel="stylesheet" href="css/pages/post-new.css">
+  <link rel="stylesheet" href="css/pages/post-edit.css">
   <script src="js/theme.js"></script>
 </head>
-<body>
+<body data-page="post">
   <main class="main">
-    <div class="placeholder">
-      <h1>投稿編集ページ</h1>
-      <p>（仮）ここに自分の投稿の編集フォームを作る。要件定義書 9.6 / FR-10</p>
-      <p>編集中の投稿ID：<span id="post-id"></span></p>
-      <script>
-        const postId = new URLSearchParams(location.search).get("id");
-        document.getElementById("post-id").textContent = postId;
-      </script>
+    <div class="post-new post-edit-page">
+      <section class="post-new-map-area" aria-label="投稿場所を選ぶ地図">
+        <div id="post-edit-map" class="map post-new-map"></div>
+        <p class="post-new-map-hint">地図を押して場所を変更</p>
+      </section>
+
+      <section class="post-form">
+        <header class="post-form-header">
+          <h1>投稿を編集</h1>
+          <p>内容を変更して保存できます。</p>
+        </header>
+        <p id="edit-status" class="edit-status" role="status" aria-live="polite">投稿を読み込んでいます…</p>
+        <form id="post-edit-form" class="post-edit-form" novalidate hidden>
+          <section class="field-group">
+            <label for="post-title">タイトル</label>
+            <input id="post-title" name="title" type="text" maxlength="50" required aria-describedby="title-error">
+            <p id="title-error" class="field-error" role="alert"></p>
+          </section>
+
+          <section class="field-group">
+            <span class="field-label">場所</span>
+            <p id="location-status" class="location-status" tabindex="-1" aria-describedby="location-error">
+              <span class="location-dot" aria-hidden="true"></span>
+              <span id="location-text">場所を読み込んでいます…</span>
+            </p>
+            <input type="hidden" name="latitude">
+            <input type="hidden" name="longitude">
+            <p id="location-error" class="field-error" role="alert"></p>
+          </section>
+
+          <section class="field-group">
+            <label for="post-content">危険情報</label>
+            <textarea id="post-content" name="content" rows="5" required aria-describedby="content-error"></textarea>
+            <p id="content-error" class="field-error" role="alert"></p>
+          </section>
+
+          <section class="field-group">
+            <span class="field-label" id="danger-level-label">危険度</span>
+            <div class="danger-level-selector" role="radiogroup" aria-labelledby="danger-level-label" aria-describedby="danger-level-error">
+              <label class="radio-pill danger-high"><input type="radio" name="danger-level" value="high"><span>高</span></label>
+              <label class="radio-pill danger-medium"><input type="radio" name="danger-level" value="medium"><span>中</span></label>
+              <label class="radio-pill danger-low"><input type="radio" name="danger-level" value="low"><span>低</span></label>
+            </div>
+            <p id="danger-level-error" class="field-error" role="alert"></p>
+          </section>
+
+          <section class="field-group" id="current-image-group" hidden>
+            <span class="field-label">現在の画像</span>
+            <img id="current-image" class="post-edit-image" alt="投稿に登録されている画像">
+            <p class="helper-text">画像はこの編集では変更されません。</p>
+          </section>
+
+          <p id="save-error" class="field-error" role="alert" aria-live="polite"></p>
+          <button id="save-post" type="submit" class="submit-button">変更を保存</button>
+          <a id="back-to-post" class="post-edit-back" href="#">投稿詳細に戻る</a>
+        </form>
+      </section>
     </div>
   </main>
 
-  <!-- 共通の読み込み（順番を変えないこと） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
-  <!-- ログインが必要なページ：未ログインなら login.html へ -->
-  <script>
-    requireLogin();
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/pages/post-edit.js"></script>
+  <script>requireLogin();</script>
 </body>
 </html>
