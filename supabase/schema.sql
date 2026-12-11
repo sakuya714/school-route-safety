@@ -65,7 +65,115 @@ create table if not exists public.reports (
   created_at timestamptz not null default now()
 );
 
--- --- すでにテーブルがあった場合に備えて、初期値をそろえる ---
+-- ----------------------------------------------------------------------------
+-- すでにテーブルがあった場合に備えて、形を上の定義にそろえる
+-- （Supabase の画面で先にテーブルを作っていたので、その違いをここで直す）
+-- ----------------------------------------------------------------------------
+
+-- 日時の列を「タイムゾーンつき」（timestamptz）にする
+do $$
+declare
+  target record;
+begin
+  for target in
+    select table_name, column_name
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name in ('profiles', 'posts', 'likes', 'reports')
+      and column_name in ('created_at', 'updated_at')
+      and data_type = 'timestamp without time zone'
+  loop
+    execute format(
+      'alter table public.%I alter column %I type timestamptz using %I at time zone ''UTC''',
+      target.table_name, target.column_name, target.column_name
+    );
+  end loop;
+end $$;
+
+-- ユーザーID・投稿ID に「ランダムな ID を自動で入れる」初期値が付いていたら外す
+-- （付いたままだと、入れ忘れたときに存在しない人・投稿の ID が勝手に入ってしまう）
+alter table public.profiles alter column id drop default;
+alter table public.posts alter column user_id drop default;
+alter table public.likes alter column user_id drop default;
+alter table public.likes alter column post_id drop default;
+alter table public.reports alter column user_id drop default;
+alter table public.reports alter column post_id drop default;
+
+-- profiles の主キーを id だけにし、アイコン（avatar_url）は空でもよいことにする
+do $$
+declare
+  pk_name text;
+  pk_size int;
+begin
+  select con.conname, array_length(con.conkey, 1)
+  into pk_name, pk_size
+  from pg_constraint con
+  where con.conrelid = 'public.profiles'::regclass
+    and con.contype = 'p';
+
+  if pk_name is not null and pk_size <> 1 then
+    execute format('alter table public.profiles drop constraint %I', pk_name);
+    pk_name := null;
+  end if;
+  if pk_name is null then
+    alter table public.profiles add constraint profiles_pkey primary key (id);
+  end if;
+end $$;
+alter table public.profiles alter column avatar_url drop not null;
+
+-- 中身が必要な列は空にできないようにする（日時が空の行があれば、先に今の時刻で埋める）
+update public.profiles set created_at = now() where created_at is null;
+update public.profiles set updated_at = now() where updated_at is null;
+update public.posts set created_at = now() where created_at is null;
+update public.posts set updated_at = now() where updated_at is null;
+update public.likes set created_at = now() where created_at is null;
+update public.reports set created_at = now() where created_at is null;
+alter table public.profiles alter column created_at set not null;
+alter table public.profiles alter column updated_at set not null;
+alter table public.posts alter column title set not null;
+alter table public.posts alter column description set not null;
+alter table public.posts alter column danger_level set not null;
+alter table public.posts alter column latitude set not null;
+alter table public.posts alter column longitude set not null;
+alter table public.posts alter column created_at set not null;
+alter table public.posts alter column updated_at set not null;
+alter table public.likes alter column post_id set not null;
+alter table public.likes alter column created_at set not null;
+alter table public.reports alter column post_id set not null;
+alter table public.reports alter column reason set not null;
+alter table public.reports alter column created_at set not null;
+
+-- ユーザーID を Supabase Auth のユーザーとつなぐ（ユーザーを消したら、その人の行も消える）
+do $$
+declare
+  target record;
+begin
+  for target in
+    select * from (values
+      ('profiles', 'id'),
+      ('posts', 'user_id'),
+      ('likes', 'user_id'),
+      ('reports', 'user_id')
+    ) as t (table_name, column_name)
+  loop
+    if not exists (
+      select 1
+      from pg_constraint con
+      join pg_attribute att on att.attrelid = con.conrelid and att.attnum = any (con.conkey)
+      where con.conrelid = format('public.%I', target.table_name)::regclass
+        and con.contype = 'f'
+        and con.confrelid = 'auth.users'::regclass
+        and att.attname = target.column_name
+    ) then
+      execute format(
+        'alter table public.%I add constraint %I foreign key (%I) references auth.users (id) on delete cascade',
+        target.table_name, target.table_name || '_' || target.column_name || '_fkey', target.column_name
+      );
+    end if;
+  end loop;
+end $$;
+
+-- --- 初期値をそろえる ---
 alter table public.profiles alter column display_name set default '名前未設定';
 alter table public.profiles alter column created_at set default now();
 alter table public.profiles alter column updated_at set default now();
@@ -111,27 +219,40 @@ create unique index if not exists likes_user_post_unique on public.likes (user_i
 create unique index if not exists reports_user_post_unique on public.reports (user_id, post_id);
 
 -- --- 入ってよい値の決まり（画面のチェックをすり抜けても DB で止める。要件定義書 15章） ---
-alter table public.posts drop constraint if exists posts_title_check;
+-- 画面で作った古い決まり（例：危険度が 'midium' と綴り間違いのもの）が残らないよう、
+-- 4つのテーブルの決まり（check）をいったん全部消してから作り直す
+do $$
+declare
+  target record;
+begin
+  for target in
+    select con.conname, rel.relname
+    from pg_constraint con
+    join pg_class rel on rel.oid = con.conrelid
+    join pg_namespace nsp on nsp.oid = rel.relnamespace
+    where nsp.nspname = 'public'
+      and rel.relname in ('profiles', 'posts', 'likes', 'reports')
+      and con.contype = 'c'
+  loop
+    execute format('alter table public.%I drop constraint %I', target.relname, target.conname);
+  end loop;
+end $$;
+
 alter table public.posts add constraint posts_title_check
   check (char_length(btrim(title)) between 1 and 50);
 
-alter table public.posts drop constraint if exists posts_description_check;
 alter table public.posts add constraint posts_description_check
   check (char_length(btrim(description)) >= 1);
 
-alter table public.posts drop constraint if exists posts_danger_level_check;
 alter table public.posts add constraint posts_danger_level_check
   check (danger_level in ('high', 'medium', 'low'));
 
-alter table public.posts drop constraint if exists posts_location_check;
 alter table public.posts add constraint posts_location_check
   check (latitude between -90 and 90 and longitude between -180 and 180);
 
-alter table public.profiles drop constraint if exists profiles_display_name_check;
 alter table public.profiles add constraint profiles_display_name_check
   check (char_length(btrim(display_name)) between 1 and 30);
 
-alter table public.reports drop constraint if exists reports_reason_check;
 alter table public.reports add constraint reports_reason_check
   check (reason in ('trick', 'misinformation', 'inappropriate_image', 'unrelated', 'other'));
 
@@ -299,6 +420,22 @@ on conflict (id) do update set
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
+
+-- この2つのバケットの古い権限（画面で作ったもの）を、いったん全部消してから作り直す
+do $$
+declare
+  target record;
+begin
+  for target in
+    select policyname
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and (coalesce(qual, '') || coalesce(with_check, '')) ~ '(post-images|avatars)'
+  loop
+    execute format('drop policy %I on storage.objects', target.policyname);
+  end loop;
+end $$;
 
 -- だれでも画像を見られる
 drop policy if exists "Public can read images" on storage.objects;
