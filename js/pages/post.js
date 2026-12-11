@@ -1,5 +1,6 @@
 // 投稿詳細ページ（post.html）の動き。
 // URL の id で投稿を1件読み込み、共通の createPostDetail() で表示する。
+// その下に、投稿の場所を示す小さい地図を出す（Issue #23）。
 
 const postDetail = document.getElementById("post-detail");
 const postStatus = document.getElementById("post-status");
@@ -66,6 +67,19 @@ async function deletePost(post, deleteButton) {
   }
 }
 
+// 投稿の場所に、危険度の色のピンを1本立てた小さい地図を出す（Issue #23）
+function showPostMap(post) {
+  if (post.latitude == null || post.longitude == null) {
+    return;
+  }
+  // 地図は、入れる枠が見えている状態で作る（隠れていると大きさが測れず、灰色になる）
+  document.getElementById("post-location").hidden = false;
+  const map = createMap("post-map", { center: [post.latitude, post.longitude], zoom: 16 });
+  // ページを下へスクロールしているときに、地図が勝手に拡大・縮小しないようにする
+  map.scrollWheelZoom.disable();
+  addDangerPin(map, post.latitude, post.longitude, post.danger_level);
+}
+
 async function loadPost() {
   if (!postId) {
     showPostStatus("投稿が見つかりません");
@@ -80,7 +94,7 @@ async function loadPost() {
   try {
     const { data: post, error } = await supabaseClient
       .from("posts")
-      .select("id, user_id, title, description, danger_level, image_url, created_at")
+      .select("id, user_id, title, description, danger_level, latitude, longitude, image_url, created_at")
       .eq("id", postId)
       .maybeSingle();
 
@@ -123,6 +137,7 @@ async function loadPost() {
     }
     postDetail.replaceChildren(detail);
     postStatus.hidden = true;
+    showPostMap(post);
   } catch (error) {
     console.error("投稿の読み込みに失敗しました", error);
     showPostStatus("投稿を読み込めませんでした。時間をおいて、ページを再読み込みしてください。");
