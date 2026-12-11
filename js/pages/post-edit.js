@@ -1,4 +1,5 @@
 // 投稿編集ページ。本人の投稿だけを表示・更新する（DB側のRLSも必須）。
+// タイトル・危険情報・危険度・場所・画像を変えられる（要件定義書 FR-10）。
 const postId = new URLSearchParams(location.search).get("id");
 const status = document.getElementById("edit-status");
 const form = document.getElementById("post-edit-form");
@@ -8,6 +9,20 @@ const locationStatus = document.getElementById("location-status");
 const locationText = document.getElementById("location-text");
 const imageGroup = document.getElementById("current-image-group");
 const currentImage = document.getElementById("current-image");
+const removeImageCheck = document.getElementById("remove-image");
+const imageLabel = document.getElementById("post-image-label");
+// 新しい画像を選んだら差し替える。選んだときは「外す」のチェックを外す（js/post-image.js）
+const imagePicker = setupPostImagePicker("post-image", (file) => {
+  if (file) {
+    removeImageCheck.checked = false;
+  }
+});
+// 「外す」にチェックしたら、選んでいた新しい画像も取り消す
+removeImageCheck.addEventListener("change", () => {
+  if (removeImageCheck.checked) {
+    imagePicker.reset();
+  }
+});
 const errorMessages = {
   title: document.getElementById("title-error"),
   content: document.getElementById("content-error"),
@@ -102,6 +117,7 @@ async function loadPost() {
     if (post.image_url) {
       currentImage.src = post.image_url;
       imageGroup.hidden = false;
+      imageLabel.textContent = "別の画像を選択（差し替える）";
     }
     document.getElementById("back-to-post").href = `post.html?id=${encodeURIComponent(post.id)}`;
     form.hidden = false;
@@ -164,13 +180,26 @@ form.addEventListener("submit", async (event) => {
   saveButton.disabled = true;
   const originalButtonText = saveButton.textContent;
   saveButton.textContent = "保存中…";
+  let saved = false; // 保存できたら true（ページが移るまでボタンを止めたままにする）
+  let uploadedImage = null; // 今回 Storage に上げた新しい画像
   try {
     const user = await getCurrentUser();
     if (!user || user.id !== originalPost.user_id) {
       saveError.textContent = "この投稿は編集できません。ログイン状態を確認してください。";
       return;
     }
-    const { error } = await supabaseClient
+
+    // 画像：新しく選んだら差し替え、「外す」なら無しにし、どちらでもなければそのまま
+    let imageUrl = originalPost.image_url;
+    if (imagePicker.file) {
+      uploadedImage = await uploadPostImage(imagePicker.file, user.id);
+      imageUrl = uploadedImage.url;
+    } else if (removeImageCheck.checked) {
+      imageUrl = null;
+    }
+
+    // RLS で更新できなかったときはエラーにならず0件になるので、更新できた行を受け取って確かめる
+    const { data, error } = await supabaseClient
       .from("posts")
       .update({
         title,
@@ -178,22 +207,37 @@ form.addEventListener("submit", async (event) => {
         danger_level: dangerLevel.value,
         latitude,
         longitude,
+        image_url: imageUrl,
       })
       .eq("id", originalPost.id)
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .select("id");
 
-    if (error) {
+    if (error || !data || data.length === 0) {
       console.error("投稿の更新に失敗しました", error);
+      await removePostImage(uploadedImage && uploadedImage.path);
       saveError.textContent = "投稿を保存できませんでした。時間をおいて、もう一度お試しください。";
       return;
     }
+
+    // 前の画像を差し替えた・外したときは、使わなくなった画像を Storage から消す
+    if (originalPost.image_url && imageUrl !== originalPost.image_url) {
+      await removePostImage(getPostImagePath(originalPost.image_url));
+    }
+
+    saved = true;
     location.href = `post.html?id=${encodeURIComponent(originalPost.id)}`;
   } catch (error) {
     console.error("投稿の更新に失敗しました", error);
-    saveError.textContent = "投稿を保存できませんでした。通信状態を確認して、もう一度お試しください。";
+    await removePostImage(uploadedImage && uploadedImage.path);
+    saveError.textContent = error && error.isImageUpload
+      ? "画像をアップロードできませんでした。通信状態を確認して、もう一度お試しください。"
+      : "投稿を保存できませんでした。通信状態を確認して、もう一度お試しください。";
   } finally {
-    saveButton.disabled = false;
-    saveButton.textContent = originalButtonText;
+    if (!saved) {
+      saveButton.disabled = false;
+      saveButton.textContent = originalButtonText;
+    }
   }
 });
 

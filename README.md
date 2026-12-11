@@ -95,6 +95,10 @@ js/
   danger.js       危険度（高・中・低）の表示名と色
   map.js          地図を出す・危険度のピンを立てる（Leaflet + OpenStreetMap）
   post-detail.js  投稿1件の詳細の表示（マップのカードと post.html で使う）
+  post-card.js    投稿一覧の1件分のカード（マイページで使う）
+  post-image.js   投稿の画像の選択・チェック・保存・削除（投稿・投稿編集・投稿詳細で使う）
+  like.js         いいねボタン（マップのカードと post.html で使う）
+  report.js       通報ボタン（マップのカードと post.html で使う）
   theme.js        ライト／ダークと、PCサイドバーの開閉を覚えておく
   nav.js          全ページ共通のナビ（スマホの上部バー・下部ナビ、PCの左サイドバー）
   pages/          ページ専用の動き
@@ -169,6 +173,11 @@ supabase/
 | `showMapMessage()` | 地図の上に案内を出す（6秒で消える。`true` を付けると消えない） | `showMapMessage(map, "読み込めませんでした。", true);` |
 | `createPostDetail()` | 投稿1件の詳細（写真・危険度・タイトル・投稿者・投稿日・本文）を作る（`js/post-detail.js`）。いいね・通報のボタンは中の `.post-detail-actions` に入れる | `box.append(createPostDetail(post, "表示名"));` |
 | `loadAuthorName()` | 投稿者の表示名を profiles から取る（`js/post-detail.js`。取れなかったら `null`） | `const name = await loadAuthorName(post.user_id);` |
+| `createLikeButton()` | いいねボタン（数つき。押すと付ける／外す）を作る（`js/like.js`。見た目は `css/pages/like.css`） | `actions.append(await createLikeButton(post.id));` |
+| `createReportButton()` | 通報ボタン（押すと理由を選ぶ画面が出る）を作る（`js/report.js`。見た目は `css/pages/report.css`） | `actions.append(await createReportButton(post.id));` |
+| `createPostCard()` | 投稿一覧の1件分のカード（押すと投稿詳細へ）を作る（`js/post-card.js`） | `list.append(createPostCard(post));` |
+| `setupPostImagePicker()` | 画像を選ぶ欄を動かす（形式・5MB のチェックとプレビュー。`js/post-image.js`）。`.file` に選んだ画像が入る | `const picker = setupPostImagePicker("post-image");` |
+| `uploadPostImage()`／`removePostImage()` | 投稿の画像を Storage に上げる（`{ path, url }` が返る）／消す（`js/post-image.js`） | `const uploaded = await uploadPostImage(picker.file, user.id);` |
 | `setTheme()` | ライト／ダークを切り替える | `setTheme("dark")` |
 | CSS の色 | 要件定義書 16章の色（ライト／ダークで自動で変わる） | `color: var(--color-text);` |
 

@@ -23,6 +23,28 @@
   background: var(--color-panel);
 }
 
+/* いま登録されている画像と「この画像を外す」 */
+.post-edit-current {
+  display: grid;
+  gap: 8px;
+}
+
+.post-edit-remove {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.post-edit-remove input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-danger-high);
+}
+
 .post-edit-back {
   justify-self: center;
   color: var(--color-primary-text);

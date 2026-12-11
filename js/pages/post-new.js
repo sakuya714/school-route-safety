@@ -16,15 +16,8 @@ const locationText = document.getElementById("location-text");
 const submitButton = form.querySelector('button[type="submit"]');
 let selectedPin = null; // 選んだ場所のピン（2回目からは動かすだけ）
 
-// 画像（Issue #21）
-const imageInput = document.getElementById("post-image");
-const imagePreview = document.getElementById("post-image-preview");
-const imagePreviewEmpty = document.getElementById("post-image-preview-empty");
-const imageError = document.getElementById("post-image-error");
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB（Storage のバケットの上限と同じ）
-const IMAGE_EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-let selectedImage = null; // 選んだ画像ファイル（チェックに通ったものだけ）
-let previewUrl = null; // プレビュー用の一時的な URL
+// 画像（Issue #21）。選択・チェック・プレビューは共通の js/post-image.js
+const imagePicker = setupPostImagePicker("post-image");
 
 const validationMessages = {
   title: document.getElementById("title-error"),
@@ -100,77 +93,6 @@ const titleInput = form.elements.title;
 const contentInput = form.elements.content;
 titleInput.addEventListener("input", () => clearValidationError("title", titleInput));
 contentInput.addEventListener("input", () => clearValidationError("content", contentInput));
-
-// 画像を選んだら、形式と大きさを確かめてプレビューを出す
-imageInput.addEventListener("change", () => {
-  const file = imageInput.files && imageInput.files[0];
-  selectedImage = null;
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
-    previewUrl = null;
-  }
-  imagePreview.removeAttribute("src");
-  imagePreview.hidden = true;
-  imagePreviewEmpty.hidden = false;
-  imageError.textContent = "";
-  imageInput.removeAttribute("aria-invalid");
-
-  if (!file) {
-    return;
-  }
-  if (!IMAGE_EXTENSIONS[file.type]) {
-    imageError.textContent = "JPEG・PNG・WebP形式の画像だけ選択できます。";
-    imageInput.setAttribute("aria-invalid", "true");
-    imageInput.value = "";
-    return;
-  }
-  if (file.size > MAX_IMAGE_SIZE) {
-    imageError.textContent = "画像は5MB以下にしてください。";
-    imageInput.setAttribute("aria-invalid", "true");
-    imageInput.value = "";
-    return;
-  }
-
-  selectedImage = file;
-  previewUrl = URL.createObjectURL(file);
-  imagePreview.src = previewUrl;
-  imagePreview.hidden = false;
-  imagePreviewEmpty.hidden = true;
-});
-
-// 画像を Storage に上げて、場所（path）と公開URL（url）を返す。画像が無ければ null
-// 置き場所は「ユーザーID/ランダムな名前.拡張子」（自分のフォルダにだけ上げられる。supabase/schema.sql）
-async function uploadPostImage(userId) {
-  if (!selectedImage) {
-    return null;
-  }
-  const id = typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  const path = `${userId}/${id}.${IMAGE_EXTENSIONS[selectedImage.type]}`;
-
-  const { error } = await supabaseClient.storage
-    .from("post-images")
-    .upload(path, selectedImage, { contentType: selectedImage.type, upsert: false });
-  if (error) {
-    error.isImageUpload = true; // 画像のアップロードで失敗したことを、表示する文の切り替えに使う
-    throw error;
-  }
-
-  const { data } = supabaseClient.storage.from("post-images").getPublicUrl(path);
-  return { path, url: data.publicUrl };
-}
-
-// 保存に失敗したときは、先に上げた画像を消す（使われない画像を残さない）
-async function removeUploadedImage(uploadedImage) {
-  if (!uploadedImage) {
-    return;
-  }
-  const { error } = await supabaseClient.storage.from("post-images").remove([uploadedImage.path]);
-  if (error) {
-    console.error("使わなかった画像を消せませんでした", error);
-  }
-}
 
 function validateForm() {
   const title = titleInput.value.trim();
@@ -248,7 +170,10 @@ form.addEventListener("submit", async (event) => {
       return;
     }
 
-    uploadedImage = await uploadPostImage(user.id);
+    // 画像を選んでいれば、先に Storage へ上げる（js/post-image.js）
+    if (imagePicker.file) {
+      uploadedImage = await uploadPostImage(imagePicker.file, user.id);
+    }
 
     const { data: post, error } = await supabaseClient
       .from("posts")
@@ -265,7 +190,7 @@ form.addEventListener("submit", async (event) => {
       .single();
 
     if (error || !post) {
-      await removeUploadedImage(uploadedImage);
+      await removePostImage(uploadedImage && uploadedImage.path);
       console.error("投稿の保存に失敗しました", error);
       submitStatus.textContent = "投稿を保存できませんでした。時間をおいて、もう一度お試しください。";
       return;
@@ -274,7 +199,7 @@ form.addEventListener("submit", async (event) => {
     saved = true;
     location.href = `post.html?id=${encodeURIComponent(post.id)}`;
   } catch (error) {
-    await removeUploadedImage(uploadedImage);
+    await removePostImage(uploadedImage && uploadedImage.path);
     console.error("投稿の保存に失敗しました", error);
     submitStatus.textContent = error && error.isImageUpload
       ? "画像をアップロードできませんでした。通信状態を確認して、もう一度お試しください。"
@@ -286,12 +211,5 @@ form.addEventListener("submit", async (event) => {
       submitButton.disabled = false;
       submitButton.textContent = originalButtonText;
     }
-  }
-});
-
-// ページを離れるときに、プレビュー用の一時的な URL を片付ける
-window.addEventListener("beforeunload", () => {
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
   }
 });

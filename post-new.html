@@ -100,7 +100,7 @@
             <input id="post-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="post-image-error">
             <span class="upload-label">画像を選択</span>
           </label>
-          <!-- 選んだ画像のプレビュー（js/pages/post-new.js が書き換える。Issue #21） -->
+          <!-- 選んだ画像のプレビュー（共通の js/post-image.js が書き換える。Issue #21） -->
           <div class="post-image-preview" aria-live="polite">
             <p id="post-image-preview-empty" class="helper-text">画像は選択されていません。</p>
             <img id="post-image-preview" alt="選択した画像のプレビュー" hidden>
@@ -123,6 +123,8 @@
   <!-- 地図 -->
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/map.js"></script>
+  <!-- 画像の選択・保存（投稿・投稿編集で共通） -->
+  <script src="js/post-image.js"></script>
   <script src="js/pages/post-new.js"></script>
   <!-- ログインが必要なページ：未ログインなら login.html へ -->
   <script>
