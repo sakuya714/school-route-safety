@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>投稿詳細 | まもるーと</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages/post.css">
   <link rel="stylesheet" href="css/pages/like.css">
@@ -11,7 +12,7 @@
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
-<body data-page="post">
+<body>
   <main class="main">
     <div class="post-page">
       <header class="post-page-header">
@@ -20,6 +21,12 @@
       </header>
       <p id="post-status" class="post-status" role="status" aria-live="polite">投稿を読み込んでいます…</p>
       <div id="post-detail" class="post-detail-card" aria-live="polite"></div>
+
+      <!-- 投稿の場所を示す小さい地図（要件定義書 9.5「地図・位置」、Issue #23。js/pages/post.js が出す） -->
+      <section id="post-location" class="post-location" aria-labelledby="post-location-title" hidden>
+        <h2 id="post-location-title" class="post-location-title">場所</h2>
+        <div id="post-map" class="map post-map"></div>
+      </section>
     </div>
   </main>
 
@@ -29,6 +36,9 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <!-- 地図 -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/map.js"></script>
   <script src="js/post-detail.js"></script>
   <script src="js/like.js"></script>
   <script src="js/report.js"></script>

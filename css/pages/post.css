@@ -84,7 +84,28 @@
   cursor: wait;
 }
 
+/* 投稿の場所を示す小さい地図（Issue #23） */
+.post-location {
+  margin-top: 16px;
+}
+
+.post-location-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.post-map {
+  height: 240px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+}
+
 @media (min-width: 768px) {
+  .post-map {
+    height: 300px;
+  }
+
   .post-page-header {
     margin-bottom: 24px;
   }
