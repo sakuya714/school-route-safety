@@ -1,4 +1,4 @@
-// マイページ（プロフィール・自分の投稿・いいねした投稿）。
+// マイページ（mypage.html）：プロフィール・自分の投稿・いいねした投稿。
 
 const mypageName = document.getElementById("mypage-name");
 const mypageAvatar = document.getElementById("mypage-avatar");
@@ -6,13 +6,14 @@ const mypageStatus = document.getElementById("mypage-status");
 const mypagePostsStatus = document.getElementById("mypage-posts-status");
 const mypagePostsList = document.getElementById("mypage-posts-list");
 const mypageTabs = [...document.querySelectorAll("[data-post-list]")];
-let mypageUser = null;
+let mypageUser = null; // ログイン中のユーザー（initMyPage で入れる）
 
 function showProfileStatus(message) {
   mypageStatus.textContent = message;
   mypageStatus.hidden = false;
 }
 
+// プロフィール（表示名・アイコン）を読み込む
 async function loadMyProfile(user) {
   try {
     const { data: profile, error } = await supabaseClient
@@ -21,18 +22,28 @@ async function loadMyProfile(user) {
       .eq("id", user.id)
       .maybeSingle();
 
-    if (error) throw error;
+    if (error) {
+      console.error("プロフィールの読み込みに失敗しました", error);
+      mypageName.textContent = "名前未設定";
+      showProfileStatus("プロフィールを読み込めませんでした。時間をおいて、ページを再読み込みしてください。");
+      return;
+    }
 
     mypageName.textContent = profile?.display_name?.trim() || "名前未設定";
+
     if (profile?.avatar_url) {
-      const fallback = mypageAvatar.firstElementChild;
+      const fallback = mypageAvatar.firstElementChild; // 人のマーク
       const avatar = document.createElement("img");
       avatar.className = "mypage-avatar-image";
       avatar.src = profile.avatar_url;
       avatar.alt = "";
-      avatar.addEventListener("error", () => mypageAvatar.replaceChildren(fallback));
+      // 画像が読めなかったら、人のマークに戻す
+      avatar.addEventListener("error", () => {
+        mypageAvatar.replaceChildren(fallback);
+      });
       mypageAvatar.replaceChildren(avatar);
     }
+
     mypageStatus.hidden = true;
   } catch (error) {
     console.error("プロフィールの読み込みに失敗しました", error);
@@ -41,6 +52,7 @@ async function loadMyProfile(user) {
   }
 }
 
+// 自分の投稿（新しい順）
 async function loadMyPosts() {
   const { data, error } = await supabaseClient
     .from("posts")
@@ -52,6 +64,7 @@ async function loadMyPosts() {
   return data || [];
 }
 
+// いいねした投稿（likes から投稿IDを集めて、posts を新しい順に読む）
 async function loadLikedPosts() {
   const { data: likes, error: likesError } = await supabaseClient
     .from("likes")
@@ -72,7 +85,11 @@ async function loadLikedPosts() {
   return posts || [];
 }
 
+// タブを押したときに、その一覧を読み込んで表示する（listType は "mine" か "liked"）
+let postListRequest = 0; // タブを素早く切り替えたとき、古い一覧で上書きしないための番号
+
 async function showPostList(listType) {
+  const request = ++postListRequest;
   mypageTabs.forEach((tab) => {
     const selected = tab.dataset.postList === listType;
     tab.classList.toggle("is-active", selected);
@@ -87,6 +104,7 @@ async function showPostList(listType) {
 
   try {
     const posts = listType === "liked" ? await loadLikedPosts() : await loadMyPosts();
+    if (request !== postListRequest) return;
     if (posts.length === 0) {
       mypagePostsStatus.textContent = listType === "liked"
         ? "まだいいねした投稿がありません"
@@ -97,11 +115,13 @@ async function showPostList(listType) {
     mypagePostsList.replaceChildren(...posts.map((post) => createPostCard(post)));
     mypagePostsStatus.hidden = true;
   } catch (error) {
+    if (request !== postListRequest) return;
     console.error("投稿一覧の読み込みに失敗しました", error);
     mypagePostsStatus.textContent = "投稿一覧を読み込めませんでした。時間をおいて、ページを再読み込みしてください。";
   }
 }
 
+// ログインを確かめてから、プロフィールと「自分の投稿」を読み込む
 async function initMyPage() {
   if (!supabaseClient) {
     mypageName.textContent = "名前未設定";
