@@ -5,7 +5,8 @@
 --   1. 先に supabase/schema.sql を流しておく
 --   2. アプリの新規登録画面で、デモ用のアカウントを1つ作る（表示名は「まもるーと運営」など）
 --   3. Supabase の SQL Editor でこのファイルを流す
---      → いちばん最初に登録したアカウントの投稿として、尼崎市内に10件入る
+--      → メール確認が済んだアカウントのうち、いちばん最初に登録したものの投稿として、尼崎市内に10件入る
+--        （確認していないアカウントはログインできないので、デモで投稿を編集できなくなる）
 --
 -- もう一度流しても増えないように、同じタイトル・同じ場所の投稿がすでにあれば入れない。
 -- 消したいときは、Table Editor で posts の該当行を消す。
@@ -16,9 +17,9 @@ do $$
 declare
   owner uuid;
 begin
-  select id into owner from auth.users order by created_at limit 1;
+  select id into owner from auth.users where email_confirmed_at is not null order by created_at limit 1;
   if owner is null then
-    raise exception 'ユーザーがまだいません。先にアプリの新規登録画面でアカウントを1つ作ってください。';
+    raise exception 'メール確認が済んだユーザーがいません。先にアプリの新規登録画面でアカウントを作り、確認メールのリンクを押してください。';
   end if;
 
   insert into public.posts (user_id, title, description, danger_level, latitude, longitude, created_at)

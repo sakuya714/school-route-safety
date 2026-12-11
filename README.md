@@ -36,6 +36,7 @@
 3. `index.html` を右クリック →「Open with Live Server」でブラウザが開く（保存すると自動で再読み込みされる）
 
 - Live Server を使わない場合は、フォルダで `python3 -m http.server 8000` を実行して http://localhost:8000 を開く
+- 画面が古いまま（前の仮ページが出る・ボタンを押しても反応しない）ときは、ブラウザが古いファイルを覚えている。`Cmd + Shift + R`（Windows は `Ctrl + Shift + R`）で読み直す
 - `index.html` をダブルクリックして開く（`file://`）と、ログイン情報の保存がうまく動かないことがあるので使わない
 - スマホ表示は、Chrome で `⌘ + ⌥ + I`（Windows は `F12`）→ 左上のスマホのアイコンで確認できる
 - Supabase につなぐには `js/config.js` に URL と Publishable key を入れる（空のままでも画面は確認できる）
