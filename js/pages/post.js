@@ -41,6 +41,8 @@ async function loadPost() {
 
     const authorName = await loadAuthorName(post.user_id);
     const detail = createPostDetail(post, authorName);
+    // いいね（#30）は全員に、編集リンク（#33）は自分の投稿のときだけ出す
+    detail.querySelector(".post-detail-actions").append(await createLikeButton(post.id));
     try {
       const user = await getCurrentUser();
       if (user && user.id === post.user_id) {

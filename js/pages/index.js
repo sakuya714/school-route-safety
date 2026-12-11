@@ -61,11 +61,21 @@ const postPanelContent = document.getElementById("post-panel-content");
 let selectedPin = null; // いま選んでいるピン（少し大きくして目立たせる）
 let panelOpenedAt = 0; // カードを開いた時刻（開いた直後に閉じてしまわないように使う）
 
+// カードの中身を作る（表示は js/post-detail.js の共通部品）。
+// いいねボタン（js/like.js、Issue #30）を .post-detail-actions に入れる
+// いいね数の読み込みを待つあいだに別のピンが押されたら、古いカードで上書きしない
+async function renderPostPanel(post, authorName, pin) {
+  const detail = createPostDetail(post, authorName);
+  detail.querySelector(".post-detail-actions").append(await createLikeButton(post.id));
+  if (selectedPin !== pin) return;
+  postPanelContent.replaceChildren(detail);
+}
+
 async function openPostPanel(post, pin) {
   selectPin(pin);
 
-  // 中身を入れ替える（表示は js/post-detail.js の共通部品）
-  postPanelContent.replaceChildren(createPostDetail(post, null));
+  // 中身を入れ替える
+  await renderPostPanel(post, null, pin);
   postPanel.hidden = false;
   panelOpenedAt = Date.now();
   postPanelContent.scrollTop = 0;
@@ -74,7 +84,7 @@ async function openPostPanel(post, pin) {
   // 投稿者の表示名は profiles テーブルから取る（取れなくてもカードは出す）
   const authorName = await loadAuthorName(post.user_id);
   if (authorName && selectedPin === pin) {
-    postPanelContent.replaceChildren(createPostDetail(post, authorName));
+    await renderPostPanel(post, authorName, pin);
   }
 }
 
