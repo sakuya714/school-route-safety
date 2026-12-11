@@ -62,7 +62,8 @@ async function createReportButton(postId) {
   actions.append(cancel, submit);
   form.append(heading, fieldset, status, actions);
   dialog.append(form);
-  document.body.append(dialog);
+  // 画面に出すのはボタンを押したときだけ。閉じたら取り除く（カードを開き直すたびに増えないように）
+  dialog.addEventListener("close", () => dialog.remove());
 
   button.addEventListener("click", async () => {
     if (!supabaseClient) {
@@ -77,6 +78,8 @@ async function createReportButton(postId) {
     }
 
     status.textContent = "";
+    status.classList.remove("is-success");
+    document.body.append(dialog);
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
   });
@@ -103,9 +106,11 @@ async function createReportButton(postId) {
         .from("reports")
         .insert({ post_id: postId, user_id: user.id, reason: selected.value });
 
-      if (error) throw error;
+      // 同じ投稿を2回通報したとき（user_id + post_id が重複）は、通報済みとして扱う
+      if (error && error.code !== "23505") throw error;
 
-      status.textContent = "通報しました";
+      status.textContent = error ? "この投稿はすでに通報しています" : "通報しました";
+      status.classList.add("is-success");
       button.textContent = "通報済み";
       button.disabled = true;
       submit.textContent = "送信済み";

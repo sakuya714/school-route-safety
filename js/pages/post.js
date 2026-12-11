@@ -1,4 +1,6 @@
-// 投稿詳細ページ（post.html）。
+// 投稿詳細ページ（post.html）の動き。
+// URL の id で投稿を1件読み込み、共通の createPostDetail() で表示する。
+
 const postDetail = document.getElementById("post-detail");
 const postStatus = document.getElementById("post-status");
 const postId = new URLSearchParams(location.search).get("id");
@@ -8,6 +10,8 @@ function showPostStatus(message) {
   postStatus.hidden = false;
 }
 
+// 投稿画像の公開URLから、Storage（post-images）の中のファイルの場所を取り出す
+//   例）.../storage/v1/object/public/post-images/ユーザーID/xxx.webp → ユーザーID/xxx.webp
 function getPostImagePath(imageUrl) {
   if (!imageUrl) return null;
   try {
@@ -20,7 +24,8 @@ function getPostImagePath(imageUrl) {
   }
 }
 
-async function deletePost(post) {
+// 投稿を削除する（Issue #34）。確認してから消し、画像も Storage から消してマイページへ戻る
+async function deletePost(post, deleteButton) {
   if (!window.confirm("この投稿を削除しますか？")) return;
 
   const user = await getCurrentUser();
@@ -29,20 +34,20 @@ async function deletePost(post) {
     return;
   }
 
-  const deleteButton = document.querySelector(".post-delete-button");
-  if (deleteButton) {
-    deleteButton.disabled = true;
-    deleteButton.textContent = "削除中…";
-  }
+  deleteButton.disabled = true;
+  deleteButton.textContent = "削除中…";
 
   try {
-    const { error } = await supabaseClient
+    // RLS で消せなかったときはエラーにならず0件になるので、消えた行を受け取って確かめる
+    const { data, error } = await supabaseClient
       .from("posts")
       .delete()
       .eq("id", post.id)
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .select("id");
 
     if (error) throw error;
+    if (!data || data.length === 0) throw new Error("削除できた投稿が0件でした");
 
     const imagePath = getPostImagePath(post.image_url);
     if (imagePath) {
@@ -56,16 +61,21 @@ async function deletePost(post) {
   } catch (error) {
     console.error("投稿の削除に失敗しました", error);
     showPostStatus("投稿を削除できませんでした。時間をおいて、もう一度お試しください。");
-    if (deleteButton) {
-      deleteButton.disabled = false;
-      deleteButton.textContent = "削除";
-    }
+    deleteButton.disabled = false;
+    deleteButton.textContent = "削除";
   }
 }
 
 async function loadPost() {
-  if (!postId) return showPostStatus("投稿が見つかりません");
-  if (!supabaseClient) return showPostStatus("投稿を読み込めませんでした。DBの接続設定を確認してください。");
+  if (!postId) {
+    showPostStatus("投稿が見つかりません");
+    return;
+  }
+
+  if (!supabaseClient) {
+    showPostStatus("投稿を読み込めませんでした。DBの接続設定を確認してください。");
+    return;
+  }
 
   try {
     const { data: post, error } = await supabaseClient
@@ -74,25 +84,43 @@ async function loadPost() {
       .eq("id", postId)
       .maybeSingle();
 
-    if (error) throw error;
-    if (!post) return showPostStatus("投稿が見つかりません");
+    if (error) {
+      console.error("投稿の読み込みに失敗しました", error);
+      showPostStatus("投稿を読み込めませんでした。時間をおいて、ページを再読み込みしてください。");
+      return;
+    }
+
+    if (!post) {
+      showPostStatus("投稿が見つかりません");
+      return;
+    }
 
     const authorName = await loadAuthorName(post.user_id);
     const detail = createPostDetail(post, authorName);
+    // いいね（#30）・通報（#32）は全員に、編集リンク（#33）と削除ボタン（#34）は自分の投稿のときだけ出す
     const actions = detail.querySelector(".post-detail-actions");
     actions.append(await createLikeButton(post.id));
     actions.append(await createReportButton(post.id));
+    try {
+      const user = await getCurrentUser();
+      if (user && user.id === post.user_id) {
+        const editLink = document.createElement("a");
+        editLink.className = "post-edit-link";
+        editLink.href = `post-edit.html?id=${encodeURIComponent(post.id)}`;
+        editLink.textContent = "投稿を編集";
+        editLink.setAttribute("aria-label", "この投稿を編集");
+        actions.append(editLink);
 
-    const user = await getCurrentUser();
-    if (user && user.id === post.user_id) {
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.className = "post-delete-button";
-      deleteButton.textContent = "削除";
-      deleteButton.addEventListener("click", () => deletePost(post));
-      actions.append(deleteButton);
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "post-delete-button";
+        deleteButton.textContent = "削除";
+        deleteButton.addEventListener("click", () => deletePost(post, deleteButton));
+        actions.append(deleteButton);
+      }
+    } catch (error) {
+      console.error("ログイン状態の確認に失敗しました", error);
     }
-
     postDetail.replaceChildren(detail);
     postStatus.hidden = true;
   } catch (error) {

@@ -8,17 +8,22 @@
   <link rel="stylesheet" href="css/pages/post.css">
   <link rel="stylesheet" href="css/pages/like.css">
   <link rel="stylesheet" href="css/pages/report.css">
+  <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
 <body data-page="post">
   <main class="main">
     <div class="post-page">
-      <header class="post-page-header"><p class="post-page-eyebrow">通学路の危険情報</p><h1>投稿詳細</h1></header>
+      <header class="post-page-header">
+        <p class="post-page-eyebrow">通学路の危険情報</p>
+        <h1>投稿詳細</h1>
+      </header>
       <p id="post-status" class="post-status" role="status" aria-live="polite">投稿を読み込んでいます…</p>
       <div id="post-detail" class="post-detail-card" aria-live="polite"></div>
     </div>
   </main>
 
+  <!-- 共通の読み込み（順番を変えないこと） -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
