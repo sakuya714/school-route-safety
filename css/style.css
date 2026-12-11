@@ -654,20 +654,147 @@ a {
   }
 }
 
-/* ---------- 仮ページ用（各ページを作り始めたら消してよい） ---------- */
-.placeholder {
-  max-width: 640px;
-  padding: 24px;
-  background: var(--color-surface);
-  border: 1px dashed var(--color-border);
+/* ---------- ログイン・新規登録のフォーム（login.html・signup.html） ---------- */
+.auth-page {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.auth-header {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.auth-header h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.auth-header p {
+  margin: 6px 0 0;
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 18px;
+  padding: 22px 20px;
+  border: 1px solid var(--color-border);
   border-radius: 16px;
+  background: var(--color-surface);
 }
 
-.placeholder h1 {
-  margin: 0 0 8px;
-  font-size: 22px;
+.auth-field {
+  display: grid;
+  gap: 8px;
 }
 
-.placeholder ul {
-  padding-left: 20px;
+.auth-field label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.auth-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px; /* 16px 未満だと iPhone で入力時に画面が拡大されてしまう */
+}
+
+.auth-field input:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid var(--color-primary-light);
+}
+
+.auth-field input[aria-invalid="true"] {
+  border-color: var(--color-danger-high);
+}
+
+.auth-help {
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: 13px;
+}
+
+.auth-error {
+  margin: 0;
+  color: var(--color-danger-high);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-error:empty {
+  display: none;
+}
+
+/* フォーム全体のお知らせ（ログイン失敗・確認メールを送ったなど） */
+.auth-message {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-primary-light);
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.auth-message.is-error {
+  border-color: var(--color-danger-high);
+  background: transparent;
+  color: var(--color-danger-high);
+  font-weight: 700;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-primary-deep);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-submit:hover {
+  filter: brightness(1.08);
+}
+
+.auth-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  color: var(--color-text-sub);
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--color-primary-text);
+  font-weight: 700;
+}
+
+@media (min-width: 768px) {
+  .auth-page {
+    margin-top: 32px;
+  }
+
+  .auth-form {
+    padding: 28px;
+  }
 }

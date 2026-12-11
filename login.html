@@ -10,13 +10,34 @@
 </head>
 <body>
   <main class="main">
-    <div class="placeholder">
-      <h1>ログインページ</h1>
-      <p>（仮）ここにメールアドレス・パスワードのフォームを作る。要件定義書 9.1 / FR-02</p>
-      <ul>
-        <li><a href="signup.html">新規登録へ</a></li>
-      </ul>
-    </div>
+    <!-- ログイン（要件定義書 9.1・FR-02）。動きは js/pages/login.js -->
+    <section class="auth-page" aria-labelledby="login-title">
+      <header class="auth-header">
+        <h1 id="login-title">ログイン</h1>
+        <p>投稿・いいね・マイページを使うにはログインしてください</p>
+      </header>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <p id="login-message" class="auth-message" role="alert" hidden></p>
+
+        <div class="auth-field">
+          <label for="login-email">メールアドレス</label>
+          <input id="login-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="login-email-error">
+          <p id="login-email-error" class="auth-error"></p>
+        </div>
+
+        <div class="auth-field">
+          <label for="login-password">パスワード</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-password-error">
+          <p id="login-password-error" class="auth-error"></p>
+        </div>
+
+        <button id="login-submit" class="auth-submit" type="submit">ログイン</button>
+      </form>
+
+      <!-- 新規登録へ（?next= を引き継ぐ。js/pages/login.js が href を書き換える） -->
+      <p class="auth-switch">はじめての方は <a id="to-signup" href="signup.html">新規登録</a></p>
+    </section>
   </main>
 
   <!-- 共通の読み込み（順番を変えないこと） -->
@@ -25,5 +46,6 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/pages/login.js"></script>
 </body>
 </html>

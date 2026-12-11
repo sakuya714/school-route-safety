@@ -157,6 +157,8 @@ js/
 | `getCurrentUser()` | ログイン中のユーザー（未ログインなら `null`） | `const user = await getCurrentUser();` |
 | `requireLogin()` | 未ログインなら `login.html` に移動させる | ログインが必要なページの最後で `requireLogin();` |
 | `logout()` | ログアウトしてメインマップに戻る | `<button onclick="logout()">ログアウト</button>` |
+| `getNextPage()` | ログイン・新規登録のあとに戻るページ（`?next=` を見る。よそのサイトは無視して `index.html`） | `location.href = getNextPage();` |
+| `getAuthErrorMessage()` | ログイン・登録などのエラーを日本語の文にする | `message.textContent = getAuthErrorMessage(error);` |
 | `DANGER_LEVELS` | 危険度の表示名と色 | `DANGER_LEVELS.high.color` → `"#E85B5B"` |
 | `createMap()` | 尼崎市が中心の地図を出す（`js/map.js`。5章の7） | `const map = createMap("map");`／場所を指定 `createMap("map", { center: [34.73, 135.41], zoom: 16 })` |
 | `addDangerPin()` | 危険度の色の丸いピンを立てる | `addDangerPin(map, 34.7334, 135.4065, "high");` |
