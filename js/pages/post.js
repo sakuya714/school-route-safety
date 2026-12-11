@@ -40,7 +40,21 @@ async function loadPost() {
     }
 
     const authorName = await loadAuthorName(post.user_id);
-    postDetail.replaceChildren(createPostDetail(post, authorName));
+    const detail = createPostDetail(post, authorName);
+    try {
+      const user = await getCurrentUser();
+      if (user && user.id === post.user_id) {
+        const editLink = document.createElement("a");
+        editLink.className = "post-edit-link";
+        editLink.href = `post-edit.html?id=${encodeURIComponent(post.id)}`;
+        editLink.textContent = "投稿を編集";
+        editLink.setAttribute("aria-label", "この投稿を編集");
+        detail.querySelector(".post-detail-actions").append(editLink);
+      }
+    } catch (error) {
+      console.error("ログイン状態の確認に失敗しました", error);
+    }
+    postDetail.replaceChildren(detail);
     postStatus.hidden = true;
   } catch (error) {
     console.error("投稿の読み込みに失敗しました", error);
