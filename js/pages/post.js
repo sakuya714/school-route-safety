@@ -10,20 +10,6 @@ function showPostStatus(message) {
   postStatus.hidden = false;
 }
 
-// 投稿画像の公開URLから、Storage（post-images）の中のファイルの場所を取り出す
-//   例）.../storage/v1/object/public/post-images/ユーザーID/xxx.webp → ユーザーID/xxx.webp
-function getPostImagePath(imageUrl) {
-  if (!imageUrl) return null;
-  try {
-    const marker = "/storage/v1/object/public/post-images/";
-    const index = imageUrl.indexOf(marker);
-    if (index === -1) return null;
-    return decodeURIComponent(imageUrl.slice(index + marker.length).split("?")[0]);
-  } catch (error) {
-    return null;
-  }
-}
-
 // 投稿を削除する（Issue #34）。確認してから消し、画像も Storage から消してマイページへ戻る
 async function deletePost(post, deleteButton) {
   if (!window.confirm("この投稿を削除しますか？")) return;
@@ -49,13 +35,8 @@ async function deletePost(post, deleteButton) {
     if (error) throw error;
     if (!data || data.length === 0) throw new Error("削除できた投稿が0件でした");
 
-    const imagePath = getPostImagePath(post.image_url);
-    if (imagePath) {
-      const { error: storageError } = await supabaseClient.storage
-        .from("post-images")
-        .remove([imagePath]);
-      if (storageError) console.error("投稿画像の削除に失敗しました", storageError);
-    }
+    // 画像も Storage から消す（js/post-image.js）
+    await removePostImage(getPostImagePath(post.image_url));
 
     location.href = "mypage.html";
   } catch (error) {

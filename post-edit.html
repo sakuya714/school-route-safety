@@ -58,10 +58,27 @@
             <p id="danger-level-error" class="field-error" role="alert"></p>
           </section>
 
-          <section class="field-group" id="current-image-group" hidden>
-            <span class="field-label">現在の画像</span>
-            <img id="current-image" class="post-edit-image" alt="投稿に登録されている画像">
-            <p class="helper-text">画像はこの編集では変更されません。</p>
+          <!-- 画像（要件定義書 FR-10：画像も編集できる）。選択・チェックは共通の js/post-image.js -->
+          <section class="field-group">
+            <label for="post-image">画像（任意）</label>
+            <!-- いま登録されている画像（あるときだけ出す） -->
+            <div id="current-image-group" class="post-edit-current" hidden>
+              <img id="current-image" class="post-edit-image" alt="投稿に登録されている画像">
+              <label class="post-edit-remove">
+                <input id="remove-image" type="checkbox">
+                <span>この画像を外す</span>
+              </label>
+            </div>
+            <label class="upload-box" for="post-image">
+              <input id="post-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="post-image-error">
+              <span class="upload-label" id="post-image-label">画像を選択</span>
+            </label>
+            <div class="post-image-preview" aria-live="polite">
+              <p id="post-image-preview-empty" class="helper-text">新しい画像は選択されていません。</p>
+              <img id="post-image-preview" alt="選択した画像のプレビュー" hidden>
+            </div>
+            <p id="post-image-error" class="field-error" role="alert"></p>
+            <p class="helper-text">新しい画像を選ぶと差し替わります（JPEG・PNG・WebP、5MB以下）。</p>
           </section>
 
           <p id="save-error" class="field-error" role="alert" aria-live="polite"></p>
@@ -79,6 +96,8 @@
   <script src="js/nav.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/map.js"></script>
+  <!-- 画像の選択・保存（投稿・投稿編集で共通） -->
+  <script src="js/post-image.js"></script>
   <script src="js/pages/post-edit.js"></script>
   <script>requireLogin();</script>
 </body>
