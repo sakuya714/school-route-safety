@@ -44,8 +44,9 @@ function showCurrentAvatar(url) {
   image.className = "settings-avatar-image";
   image.src = url;
   image.alt = "";
+  // 画像が読めないときは人のマークに戻す
   image.addEventListener("error", () => {
-    avatarPreview.replaceChildren();
+    showCurrentAvatar(null);
   }, { once: true });
   avatarPreview.append(image);
 }
