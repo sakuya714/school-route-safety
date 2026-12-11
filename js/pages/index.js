@@ -7,6 +7,9 @@ const map = createMap("map");
 // 右下の「現在地」ボタン（Issue #42）
 addLocateButton(map);
 
+// 拡大・縮小のボタンは右下へ（左上には危険地点の一覧を出すため）
+map.zoomControl.setPosition("bottomright");
+
 // --- 投稿のピン（Issue #14） ---
 
 // ピンを危険度ごとのグループに分けて地図にのせる。
@@ -35,12 +38,26 @@ async function loadPosts() {
   }
 
   showPosts(posts);
+  allPosts = posts;
+  renderList();
 }
 
 // 投稿1件ずつ、緯度・経度の場所に危険度の色のピンを立てる。
 // ピンを押すと、投稿の詳細がカードで出る（Issue #16）
 function showPosts(posts) {
   posts.forEach((post) => {
+    // 危険度「高」のピンには、波紋のように広がる輪を下に重ねて目立たせる（動きは css/pages/index.css）
+    if (post.danger_level === "high") {
+      L.circleMarker([post.latitude, post.longitude], {
+        radius: 9,
+        stroke: false,
+        fillColor: DANGER_LEVELS.high.color,
+        fillOpacity: 0.5,
+        interactive: false, // 輪は押せない（押せるのは上のピンだけ）
+        className: "pin-pulse",
+      }).addTo(pinGroups.high);
+    }
+
     const pin = addDangerPin(
       pinGroups[post.danger_level],
       post.latitude,
@@ -49,6 +66,8 @@ function showPosts(posts) {
     );
     if (pin) {
       pin.on("click", () => openPostPanel(post, pin));
+      pin.postId = post.id;
+      pinsByPostId[post.id] = pin;
     }
   });
 }
@@ -75,6 +94,11 @@ async function renderPostPanel(post, authorName, pin) {
 
 async function openPostPanel(post, pin) {
   selectPin(pin);
+  showSelectedInList(post.id);
+  // スマホは画面がせまいので、カードを出すときは一覧をたたむ
+  if (isPhone()) {
+    setListOpen(false);
+  }
 
   // 中身を入れ替える
   await renderPostPanel(post, null, pin);
@@ -93,6 +117,7 @@ async function openPostPanel(post, pin) {
 function closePostPanel() {
   postPanel.hidden = true;
   selectPin(null);
+  showSelectedInList(null);
 }
 
 // 選んだピンを大きくする。前に選んでいたピンは元の大きさに戻す
@@ -111,8 +136,7 @@ function selectPin(pin) {
 // （PCはカードの左側のまんなか、スマホは上のほう）
 function movePinIntoView(pin) {
   const size = map.getSize();
-  const isPhone = window.matchMedia("(max-width: 767px)").matches;
-  const target = isPhone
+  const target = isPhone()
     ? L.point(size.x / 2, size.y * 0.25)
     : L.point((size.x - postPanel.offsetWidth) / 2, size.y / 2);
   const now = map.latLngToContainerPoint(pin.getLatLng());
@@ -184,7 +208,117 @@ function toggleDangerLevel(level, show) {
     }
     map.removeLayer(pinGroups[level]);
   }
+  // 一覧も、地図に出ている危険度の投稿だけにする
+  renderList();
 }
+
+// --- 危険地点の一覧（地図の左上。スマホは上） ---
+// 件数（全部で何件・高中低それぞれ何件）と、新しい順の投稿を並べる。
+// 押すとその場所へ地図が動いて、ピンを押したときと同じカードが出る
+
+let allPosts = []; // 読み込んだ投稿（全件）
+const pinsByPostId = {}; // 投稿の id → その投稿のピン
+const mapList = document.getElementById("map-list");
+const listToggle = document.getElementById("map-list-toggle");
+const listItems = document.getElementById("map-list-items");
+
+function isPhone() {
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
+function renderList() {
+  // 件数（凡例で隠した危険度も数える）
+  document.getElementById("map-list-summary").textContent = `${allPosts.length}件`;
+  const counts = document.getElementById("map-list-counts");
+  counts.replaceChildren();
+  Object.entries(DANGER_LEVELS).forEach(([key, level]) => {
+    const count = allPosts.filter((post) => post.danger_level === key).length;
+    const chip = document.createElement("span");
+    chip.className = "map-list-count";
+    chip.style.setProperty("--level-color", level.color);
+    chip.innerHTML = `<span class="map-list-dot"></span>${level.label}<b>${count}</b>`;
+    counts.append(chip);
+  });
+
+  // 地図に出している危険度の投稿だけを、新しい順に並べる
+  const shown = allPosts
+    .filter((post) => map.hasLayer(pinGroups[post.danger_level]))
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  listItems.replaceChildren();
+  if (shown.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "map-list-empty";
+    empty.innerHTML = allPosts.length === 0
+      ? '<p>まだ投稿がありません。<br>気になる場所を最初に投稿してみましょう。</p><a href="post-new.html" class="map-list-post">投稿する</a>'
+      : "<p>表示する危険度が選ばれていません。<br>左下の色の丸を押すと表示されます。</p>";
+    listItems.append(empty);
+    return;
+  }
+
+  shown.forEach((post, index) => {
+    const level = DANGER_LEVELS[post.danger_level];
+    const item = document.createElement("li");
+    // 上から順に少しずつ遅らせて出す
+    item.style.animationDelay = `${Math.min(index, 10) * 30}ms`;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "map-list-item";
+    button.dataset.postId = post.id;
+    button.style.setProperty("--level-color", level.color);
+
+    // ユーザーが書いた文字（タイトル・本文）は textContent で入れる
+    const top = document.createElement("span");
+    top.className = "map-list-item-top";
+    const dot = document.createElement("span");
+    dot.className = "map-list-dot";
+    const title = document.createElement("span");
+    title.className = "map-list-item-title";
+    title.textContent = post.title;
+    const date = document.createElement("span");
+    date.className = "map-list-item-date";
+    date.textContent = formatRelativeDate(post.created_at);
+    top.append(dot, title, date);
+
+    const text = document.createElement("span");
+    text.className = "map-list-item-text";
+    text.textContent = post.description;
+
+    button.append(top, text);
+    button.addEventListener("click", () => {
+      const pin = pinsByPostId[post.id];
+      if (!pin) return;
+      // 遠くの投稿でも見えるよう、ある程度まで拡大してから開く
+      map.setView(pin.getLatLng(), Math.max(map.getZoom(), 15), { animate: false });
+      openPostPanel(post, pin);
+    });
+
+    item.append(button);
+    listItems.append(item);
+  });
+
+  showSelectedInList(selectedPin ? selectedPin.postId : null);
+}
+
+// いまカードを開いている投稿を、一覧でも色を付けて示す
+function showSelectedInList(postId) {
+  listItems.querySelectorAll(".map-list-item").forEach((button) => {
+    button.classList.toggle("is-selected", button.dataset.postId === postId);
+  });
+}
+
+// 一覧を開く（open = true）・たたむ（false）。見出しの部分を押すと切り替わる
+function setListOpen(open) {
+  mapList.classList.toggle("is-collapsed", !open);
+  listToggle.setAttribute("aria-expanded", String(open));
+}
+
+listToggle.addEventListener("click", () => {
+  setListOpen(mapList.classList.contains("is-collapsed"));
+});
+// スマホは最初はたたんでおく（地図を広く見せる）
+setListOpen(!isPhone());
 
 addLegend();
 loadPosts();

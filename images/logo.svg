@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- まもるーとのロゴ：水色の盾（まもる）の中に、白い通学路（るーと）と目的地の丸 -->
+  <path d="M16 2.5 27.5 6.8V15c0 7.2-4.9 12.3-11.5 14.5C9.4 27.3 4.5 22.2 4.5 15V6.8z" fill="#3B9BE0"/>
+  <path d="M11.5 24c0-4.6 9-5.4 9-10.2 0-2.6-2.2-3.8-4.5-3.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="16" cy="9.6" r="2.4" fill="#fff"/>
+</svg>

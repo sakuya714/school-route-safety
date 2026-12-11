@@ -38,7 +38,7 @@ function renderNav() {
   // スマホ：上部バー（右側：ログイン／ログアウトと、テーマ切替）
   const topbar = `
     <header class="topbar">
-      <a href="index.html" class="app-name">まもるーと</a>
+      <a href="index.html" class="app-name"><img src="images/logo.svg" alt="" class="app-logo">まもるーと</a>
       <div class="topbar-right">
         <a href="login.html" class="login-button" hidden>ログイン</a>
         <button type="button" class="logout-button" hidden>ログアウト</button>
@@ -62,7 +62,7 @@ function renderNav() {
         <button type="button" class="menu-button" aria-label="メニューを広げる" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
-        <a href="index.html" class="app-name sidebar-label">まもるーと</a>
+        <a href="index.html" class="app-name sidebar-label"><img src="images/logo.svg" alt="" class="app-logo">まもるーと</a>
       </div>
       ${sidebarLinks}
       <div class="sidebar-foot sidebar-label">
