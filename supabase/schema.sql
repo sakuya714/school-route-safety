@@ -1,135 +1,365 @@
--- Issue #6: public image buckets with authenticated, per-user uploads.
--- Run this file in the Supabase SQL Editor for the project, then commit it to keep
--- the Storage configuration reproducible. Never use a service_role key in client code.
+-- ============================================================================
+-- まもるーと：Supabase の DB・権限・画像の置き場所の設定（要件定義書 14章・NFR-04）
+--
+-- 使い方：Supabase の画面 → SQL Editor → このファイルを全部貼って「Run」。
+--   何回流しても同じ状態になるように書いてある（あるものは作り直す・足りないものだけ足す）。
+--   設定を変えたら、このファイルも直して PR を出す（DB の画面だけで変えない）。
+--
+-- 中身（上から順に流れる）
+--   1. テーブル（profiles・posts・likes・reports）            Issue #4
+--   2. 新規登録したら profiles に1行作る仕組み                  Issue #7
+--   3. 更新日時（updated_at）を自動で入れる仕組み
+--   4. RLS（行ごとの権限。データを守る本当の仕組み）            Issue #5・#30・#32・#34
+--   5. 画像の置き場所（Storage）と権限                          Issue #6
+--   6. アカウント削除（設定ページから呼ぶ）                     Issue #43
+--
+-- ※ service_role key / secret key は、ここにもコードにも絶対に書かない。
+-- ============================================================================
 
--- Buckets are public for image delivery. The Storage API enforces the 5 MiB limit
--- and MIME allowlist for uploads to these buckets.
+
+-- ============================================================================
+-- 1. テーブル
+-- ============================================================================
+
+-- --- profiles：ユーザーのプロフィール（id は Supabase Auth のユーザーID と同じ） ---
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  display_name text not null default '名前未設定',
+  avatar_url text,
+  school_grade text, -- 子どもの学年（未確定。必須にしない。要件定義書 22.4）
+  school_area text,  -- 通学区域（未確定。必須にしない）
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- --- posts：危険地点の投稿 ---
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  title text not null,
+  description text not null,
+  danger_level text not null,
+  latitude double precision not null,
+  longitude double precision not null,
+  image_url text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- --- likes：いいね（1人1投稿1回） ---
+create table if not exists public.likes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  post_id uuid not null references public.posts (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+-- --- reports：通報 ---
+-- 通報しても投稿は自動では消さない（FR-08）。管理者は Supabase の Table Editor で
+-- reports を開き、post_id・reason・created_at を見て、必要なら posts の該当行を手で消す。
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  post_id uuid not null references public.posts (id) on delete cascade,
+  reason text not null,
+  created_at timestamptz not null default now()
+);
+
+-- --- すでにテーブルがあった場合に備えて、初期値をそろえる ---
+alter table public.profiles alter column display_name set default '名前未設定';
+alter table public.profiles alter column created_at set default now();
+alter table public.profiles alter column updated_at set default now();
+alter table public.posts alter column id set default gen_random_uuid();
+alter table public.posts alter column created_at set default now();
+alter table public.posts alter column updated_at set default now();
+alter table public.likes alter column id set default gen_random_uuid();
+alter table public.likes alter column created_at set default now();
+alter table public.reports alter column id set default gen_random_uuid();
+alter table public.reports alter column created_at set default now();
+
+-- --- 投稿を消したら、その投稿のいいね・通報も一緒に消えるようにする ---
+-- （これが無いと、いいねが付いた投稿を消そうとしたときにエラーになる）
+-- いまある「likes.post_id → posts」「reports.post_id → posts」のつながりを消して、作り直す。
+do $$
+declare
+  target record;
+begin
+  for target in
+    select con.conname, rel.relname
+    from pg_constraint con
+    join pg_class rel on rel.oid = con.conrelid
+    join pg_namespace nsp on nsp.oid = rel.relnamespace
+    join pg_attribute att on att.attrelid = con.conrelid and att.attnum = any (con.conkey)
+    where nsp.nspname = 'public'
+      and rel.relname in ('likes', 'reports')
+      and con.contype = 'f'
+      and att.attname = 'post_id'
+  loop
+    execute format('alter table public.%I drop constraint %I', target.relname, target.conname);
+  end loop;
+end $$;
+
+alter table public.likes
+  add constraint likes_post_id_fkey
+  foreign key (post_id) references public.posts (id) on delete cascade;
+alter table public.reports
+  add constraint reports_post_id_fkey
+  foreign key (post_id) references public.posts (id) on delete cascade;
+
+-- --- 同じ人が同じ投稿に2回いいね・通報できないようにする（FR-07） ---
+create unique index if not exists likes_user_post_unique on public.likes (user_id, post_id);
+create unique index if not exists reports_user_post_unique on public.reports (user_id, post_id);
+
+-- --- 入ってよい値の決まり（画面のチェックをすり抜けても DB で止める。要件定義書 15章） ---
+alter table public.posts drop constraint if exists posts_title_check;
+alter table public.posts add constraint posts_title_check
+  check (char_length(btrim(title)) between 1 and 50);
+
+alter table public.posts drop constraint if exists posts_description_check;
+alter table public.posts add constraint posts_description_check
+  check (char_length(btrim(description)) >= 1);
+
+alter table public.posts drop constraint if exists posts_danger_level_check;
+alter table public.posts add constraint posts_danger_level_check
+  check (danger_level in ('high', 'medium', 'low'));
+
+alter table public.posts drop constraint if exists posts_location_check;
+alter table public.posts add constraint posts_location_check
+  check (latitude between -90 and 90 and longitude between -180 and 180);
+
+alter table public.profiles drop constraint if exists profiles_display_name_check;
+alter table public.profiles add constraint profiles_display_name_check
+  check (char_length(btrim(display_name)) between 1 and 30);
+
+alter table public.reports drop constraint if exists reports_reason_check;
+alter table public.reports add constraint reports_reason_check
+  check (reason in ('trick', 'misinformation', 'inappropriate_image', 'unrelated', 'other'));
+
+
+-- ============================================================================
+-- 2. 新規登録したら profiles に1行作る（Issue #7）
+-- ============================================================================
+-- 新規登録の画面（js/pages/signup.js）は、表示名を options.data.display_name で渡す。
+-- それが auth.users の raw_user_meta_data に入るので、ここで取り出して profiles に入れる。
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  name text := btrim(coalesce(new.raw_user_meta_data ->> 'display_name', ''));
+begin
+  if name = '' then
+    name := '名前未設定';
+  end if;
+  insert into public.profiles (id, display_name)
+  values (new.id, left(name, 30))
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- この仕組みを入れる前に登録した人の分も、profiles に1行ずつ作っておく
+insert into public.profiles (id, display_name)
+select
+  u.id,
+  left(coalesce(nullif(btrim(u.raw_user_meta_data ->> 'display_name'), ''), '名前未設定'), 30)
+from auth.users u
+on conflict (id) do nothing;
+
+
+-- ============================================================================
+-- 3. 更新したら updated_at を今の時刻にする
+-- ============================================================================
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_set_updated_at on public.profiles;
+create trigger profiles_set_updated_at
+  before update on public.profiles
+  for each row execute function public.set_updated_at();
+
+drop trigger if exists posts_set_updated_at on public.posts;
+create trigger posts_set_updated_at
+  before update on public.posts
+  for each row execute function public.set_updated_at();
+
+
+-- ============================================================================
+-- 4. RLS（行ごとの権限）。画面のチェックだけでは守れないので、ここが本当の守り
+-- ============================================================================
+-- 4つのテーブルの権限を、いったん全部消してから作り直す
+-- （画面で作った古い権限が残っていると、思わぬ操作が通ってしまうため）
+do $$
+declare
+  target record;
+begin
+  for target in
+    select policyname, tablename
+    from pg_policies
+    where schemaname = 'public'
+      and tablename in ('profiles', 'posts', 'likes', 'reports')
+  loop
+    execute format('drop policy %I on public.%I', target.policyname, target.tablename);
+  end loop;
+end $$;
+
+alter table public.profiles enable row level security;
+alter table public.posts enable row level security;
+alter table public.likes enable row level security;
+alter table public.reports enable row level security;
+
+-- --- profiles：だれでも読める（投稿者の表示名を出すため）／自分の行だけ作成・更新できる ---
+create policy "profiles: だれでも読める"
+  on public.profiles for select
+  to anon, authenticated
+  using (true);
+
+create policy "profiles: 自分の行だけ作れる"
+  on public.profiles for insert
+  to authenticated
+  with check ((select auth.uid()) = id);
+
+create policy "profiles: 自分の行だけ更新できる"
+  on public.profiles for update
+  to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
+
+-- --- posts：だれでも読める（未ログインでもマップを見られる。8.1）／自分の投稿だけ作成・編集・削除 ---
+create policy "posts: だれでも読める"
+  on public.posts for select
+  to anon, authenticated
+  using (true);
+
+create policy "posts: 自分の投稿だけ作れる"
+  on public.posts for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "posts: 自分の投稿だけ編集できる"
+  on public.posts for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy "posts: 自分の投稿だけ消せる"
+  on public.posts for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- --- likes：だれでも読める（いいね数を出すため）／自分のいいねだけ追加・取り消し ---
+create policy "likes: だれでも読める"
+  on public.likes for select
+  to anon, authenticated
+  using (true);
+
+create policy "likes: 自分のいいねだけ付けられる"
+  on public.likes for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "likes: 自分のいいねだけ取り消せる"
+  on public.likes for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- --- reports：ログイン中の人が追加だけできる（読むのは Supabase の管理画面から） ---
+create policy "reports: 自分の名前で通報だけできる"
+  on public.reports for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+
+-- ============================================================================
+-- 5. 画像の置き場所（Storage）と権限（Issue #6）
+-- ============================================================================
+-- post-images：投稿の画像／avatars：アイコン。だれでも見られる（公開）。
+-- 置けるのは JPEG・PNG・WebP の 5MB まで（画面のチェックと同じ）。
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
-  (
-    'post-images',
-    'post-images',
-    true,
-    5242880,
-    array['image/jpeg', 'image/png', 'image/webp', 'image/gif']::text[]
-  ),
-  (
-    'avatars',
-    'avatars',
-    true,
-    5242880,
-    array['image/jpeg', 'image/png', 'image/webp', 'image/gif']::text[]
-  )
+  ('post-images', 'post-images', true, 5242880, array['image/jpeg', 'image/png', 'image/webp']::text[]),
+  ('avatars', 'avatars', true, 5242880, array['image/jpeg', 'image/png', 'image/webp']::text[])
 on conflict (id) do update set
   name = excluded.name,
   public = excluded.public,
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
--- Anyone may read objects in the public image buckets.
+-- だれでも画像を見られる
 drop policy if exists "Public can read images" on storage.objects;
 create policy "Public can read images"
-on storage.objects
-for select
-to anon, authenticated
-using (bucket_id in ('post-images', 'avatars'));
+  on storage.objects for select
+  to anon, authenticated
+  using (bucket_id in ('post-images', 'avatars'));
 
--- Authenticated users may upload only into a folder named with their own user ID.
--- Example object name: <auth.uid()>/photo.webp
+-- 画像を置けるのは、ログイン中の人が「自分のユーザーID のフォルダ」にだけ
+--   例）post-images/<自分のユーザーID>/xxxx.webp
 drop policy if exists "Users can upload images to own folder" on storage.objects;
 create policy "Users can upload images to own folder"
-on storage.objects
-for insert
-to authenticated
-with check (
-  bucket_id in ('post-images', 'avatars')
-  and (storage.foldername(name))[1] = (select auth.uid()::text)
-);
-
-
--- Issue #30: likes table and RLS policies.
--- Run in Supabase SQL Editor after the posts table is available.
--- posts.id and likes.post_id must both be uuid (the requirements define posts.id as uuid).
-
-create table if not exists public.likes (
-  id uuid not null default gen_random_uuid() primary key,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  post_id uuid not null references public.posts(id) on delete cascade,
-  created_at timestamptz not null default now(),
-  unique (user_id, post_id)
-);
-
-alter table public.likes enable row level security;
-
-drop policy if exists "Anyone can read likes" on public.likes;
-create policy "Anyone can read likes"
-  on public.likes
-  for select
-  to anon, authenticated
-  using (true);
-
-drop policy if exists "Users can insert own likes" on public.likes;
-create policy "Users can insert own likes"
-  on public.likes
-  for insert
+  on storage.objects for insert
   to authenticated
-  with check ((select auth.uid()) = user_id);
-
-drop policy if exists "Users can delete own likes" on public.likes;
-create policy "Users can delete own likes"
-  on public.likes
-  for delete
-  to authenticated
-  using ((select auth.uid()) = user_id);
-
-
--- Issue #32: reports table and RLS policies.
--- 通報の確認（要件定義書 FR-08）：通報しても投稿は自動では消さない。
--- 管理者は Supabase の Table Editor で reports を開き、post_id・reason・created_at を見て、
--- 必要なら posts の該当行を確認して手動で削除する。
-create table if not exists public.reports (
-  id uuid not null default gen_random_uuid() primary key,
-  user_id uuid not null references auth.users(id) on delete cascade,
-  post_id uuid not null references public.posts(id) on delete cascade,
-  reason text not null,
-  created_at timestamptz not null default now(),
-  unique (user_id, post_id)
-);
-
-alter table public.reports enable row level security;
-
-drop policy if exists "Authenticated users can view own reports" on public.reports;
-create policy "Authenticated users can view own reports"
-  on public.reports
-  for select
-  to authenticated
-  using ((select auth.uid()) = user_id);
-
-drop policy if exists "Users can insert own reports" on public.reports;
-create policy "Users can insert own reports"
-  on public.reports
-  for insert
-  to authenticated
-  with check ((select auth.uid()) = user_id);
-
-
--- 投稿の本人削除ポリシー（Issue #34）。
--- Supabase SQL Editorで実行する。
-
-drop policy if exists "Users can delete own posts" on public.posts;
-create policy "Users can delete own posts"
-  on public.posts
-  for delete
-  to authenticated
-  using ((select auth.uid()) = user_id);
-
--- 投稿画像は投稿者自身のフォルダだけ削除できる。
-drop policy if exists "Users can delete own post images" on storage.objects;
-create policy "Users can delete own post images"
-  on storage.objects
-  for delete
-  to authenticated
-  using (
-    bucket_id = 'post-images'
+  with check (
+    bucket_id in ('post-images', 'avatars')
     and (storage.foldername(name))[1] = (select auth.uid()::text)
   );
+
+-- 画像を消せるのも、自分のフォルダの画像だけ（投稿の削除・保存の失敗・アカウント削除で使う）
+drop policy if exists "Users can delete own post images" on storage.objects;
+drop policy if exists "Users can delete own images" on storage.objects;
+create policy "Users can delete own images"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id in ('post-images', 'avatars')
+    and (storage.foldername(name))[1] = (select auth.uid()::text)
+  );
+
+
+-- ============================================================================
+-- 6. アカウント削除（Issue #43）
+-- ============================================================================
+-- ブラウザからは Supabase Auth のユーザーを直接消せない（消すには service_role key が要るが、
+-- それをブラウザに置くと全データを操作されてしまう）。
+-- そこで「ログイン中の本人だけ」を消す関数を DB の中に用意し、設定ページから
+--   await supabaseClient.rpc("delete_my_account");
+-- で呼ぶ。消すのは auth.uid()（呼んだ本人）だけなので、他人のアカウントは消せない。
+-- 画像ファイルは SQL からは消せないので、呼ぶ前に設定ページが Storage から消しておく。
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'ログインしていません';
+  end if;
+  -- 自分のいいね・通報・投稿（ほかの人がその投稿に付けたいいね・通報も一緒に消える）・プロフィール
+  delete from public.likes where user_id = me;
+  delete from public.reports where user_id = me;
+  delete from public.posts where user_id = me;
+  delete from public.profiles where id = me;
+  -- 最後に、ログインに使うユーザーそのもの
+  delete from auth.users where id = me;
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

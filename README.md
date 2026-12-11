@@ -98,6 +98,9 @@ js/
   theme.js        ライト／ダークと、PCサイドバーの開閉を覚えておく
   nav.js          全ページ共通のナビ（スマホの上部バー・下部ナビ、PCの左サイドバー）
   pages/          ページ専用の動き
+supabase/
+  schema.sql      DB のテーブル・権限（RLS）・画像の置き場所（Supabase の SQL Editor で流す）
+  seed.sql        デモ用のダミー投稿10件
 要件定義書.md      何を作るか
 ```
 
