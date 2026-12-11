@@ -62,11 +62,13 @@ let selectedPin = null; // いま選んでいるピン（少し大きくして�
 let panelOpenedAt = 0; // カードを開いた時刻（開いた直後に閉じてしまわないように使う）
 
 // カードの中身を作る（表示は js/post-detail.js の共通部品）。
-// いいねボタン（js/like.js、Issue #30）を .post-detail-actions に入れる
+// いいねボタン（js/like.js、Issue #30）と通報ボタン（js/report.js、Issue #32）を .post-detail-actions に入れる
 // いいね数の読み込みを待つあいだに別のピンが押されたら、古いカードで上書きしない
 async function renderPostPanel(post, authorName, pin) {
   const detail = createPostDetail(post, authorName);
-  detail.querySelector(".post-detail-actions").append(await createLikeButton(post.id));
+  const actions = detail.querySelector(".post-detail-actions");
+  actions.append(await createLikeButton(post.id));
+  actions.append(await createReportButton(post.id));
   if (selectedPin !== pin) return;
   postPanelContent.replaceChildren(detail);
 }

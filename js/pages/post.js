@@ -41,8 +41,10 @@ async function loadPost() {
 
     const authorName = await loadAuthorName(post.user_id);
     const detail = createPostDetail(post, authorName);
-    // いいね（#30）は全員に、編集リンク（#33）は自分の投稿のときだけ出す
-    detail.querySelector(".post-detail-actions").append(await createLikeButton(post.id));
+    // いいね（#30）・通報（#32）は全員に、編集リンク（#33）は自分の投稿のときだけ出す
+    const actions = detail.querySelector(".post-detail-actions");
+    actions.append(await createLikeButton(post.id));
+    actions.append(await createReportButton(post.id));
     try {
       const user = await getCurrentUser();
       if (user && user.id === post.user_id) {
@@ -51,7 +53,7 @@ async function loadPost() {
         editLink.href = `post-edit.html?id=${encodeURIComponent(post.id)}`;
         editLink.textContent = "投稿を編集";
         editLink.setAttribute("aria-label", "この投稿を編集");
-        detail.querySelector(".post-detail-actions").append(editLink);
+        actions.append(editLink);
       }
     } catch (error) {
       console.error("ログイン状態の確認に失敗しました", error);

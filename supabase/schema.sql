@@ -81,3 +81,33 @@ create policy "Users can delete own likes"
   for delete
   to authenticated
   using ((select auth.uid()) = user_id);
+
+
+-- Issue #32: reports table and RLS policies.
+-- 通報の確認（要件定義書 FR-08）：通報しても投稿は自動では消さない。
+-- 管理者は Supabase の Table Editor で reports を開き、post_id・reason・created_at を見て、
+-- 必要なら posts の該当行を確認して手動で削除する。
+create table if not exists public.reports (
+  id uuid not null default gen_random_uuid() primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  post_id uuid not null references public.posts(id) on delete cascade,
+  reason text not null,
+  created_at timestamptz not null default now(),
+  unique (user_id, post_id)
+);
+
+alter table public.reports enable row level security;
+
+drop policy if exists "Authenticated users can view own reports" on public.reports;
+create policy "Authenticated users can view own reports"
+  on public.reports
+  for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can insert own reports" on public.reports;
+create policy "Users can insert own reports"
+  on public.reports
+  for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
