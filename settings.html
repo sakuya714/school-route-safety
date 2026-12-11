@@ -5,18 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>設定 | まもるーと</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages/settings.css">
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
 </head>
 <body data-page="mypage">
   <main class="main">
-    <div class="placeholder">
-      <h1>設定ページ</h1>
-      <p>（仮）ここに表示名・アイコンの変更を作る。要件定義書 9.8 / FR-13</p>
-      <ul>
-        <li><a href="mypage.html">マイページへ戻る</a></li>
-      </ul>
-    </div>
+    <section class="settings-page" aria-labelledby="settings-title">
+      <header class="settings-header">
+        <h1 id="settings-title">設定</h1>
+        <p>プロフィールの表示名とアイコンを変更できます。</p>
+      </header>
+
+      <form id="display-name-form" class="settings-form" novalidate>
+        <div class="settings-field">
+          <label for="display-name">表示名</label>
+          <input
+            id="display-name"
+            name="display_name"
+            type="text"
+            maxlength="30"
+            autocomplete="nickname"
+            required
+            aria-describedby="display-name-help display-name-error"
+          >
+          <p id="display-name-help" class="settings-help">30文字以内で入力してください。</p>
+          <p id="display-name-error" class="settings-error" role="alert"></p>
+        </div>
+
+        <p id="settings-status" class="settings-status" role="status" aria-live="polite" hidden></p>
+        <button id="save-display-name" class="settings-submit" type="submit">表示名を保存する</button>
+      </form>
+
+      <form id="avatar-form" class="settings-form" novalidate>
+        <div class="settings-field">
+          <span class="settings-label">アイコン</span>
+          <div id="avatar-preview" class="settings-avatar" aria-label="アイコンのプレビュー">
+            <svg class="settings-avatar-fallback" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <label class="settings-upload" for="avatar-file">画像を選択</label>
+          <input id="avatar-file" name="avatar" type="file" accept="image/jpeg,image/png,image/webp">
+          <p class="settings-help">JPEG・PNG・WebP、5MB以下。</p>
+          <p id="avatar-error" class="settings-error" role="alert"></p>
+        </div>
+
+        <p id="avatar-status" class="settings-status" role="status" aria-live="polite" hidden></p>
+        <button id="save-avatar" class="settings-submit" type="submit" disabled>アイコンを保存する</button>
+      </form>
+
+      <a class="settings-back" href="mypage.html">マイページへ戻る</a>
+    </section>
   </main>
 
   <!-- 共通の読み込み（順番を変えないこと） -->
@@ -25,9 +65,8 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/pages/settings.js"></script>
   <!-- ログインが必要なページ：未ログインなら login.html へ -->
-  <script>
-    requireLogin();
-  </script>
+  <script>requireLogin();</script>
 </body>
 </html>

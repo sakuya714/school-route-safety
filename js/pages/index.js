@@ -1,12 +1,23 @@
 // メインマップ（index.html）の動き。
+// 尼崎市が中心の地図を出し、DBの投稿を危険度の色のピンで表示する。
+// （要件定義書「9.3 メインマップ」「FR-05 地図表示」）
+
 const map = createMap("map");
+
+// 右下の「現在地」ボタン（Issue #42）
 addLocateButton(map);
 
+// --- 投稿のピン（Issue #14） ---
+
+// ピンを危険度ごとのグループに分けて地図にのせる。
+// 凡例のチェックを外すと、そのグループごと地図から外す（Issue #41）
 const pinGroups = {};
 Object.keys(DANGER_LEVELS).forEach((level) => {
   pinGroups[level] = L.layerGroup().addTo(map);
 });
 
+// DB（posts テーブル）から投稿を全件読み込んで、ピンを立てる。
+// 未ログインでもマップは見られる（要件定義書 8.1）ので、ログインのチェックはしない。
 async function loadPosts() {
   if (!supabaseClient) {
     showMapMessage(map, "DBにつながっていないため、投稿を表示できません（js/config.js が空です）。");
@@ -26,36 +37,57 @@ async function loadPosts() {
   showPosts(posts);
 }
 
+// 投稿1件ずつ、緯度・経度の場所に危険度の色のピンを立てる。
+// ピンを押すと、投稿の詳細がカードで出る（Issue #16）
 function showPosts(posts) {
   posts.forEach((post) => {
-    const pin = addDangerPin(pinGroups[post.danger_level], post.latitude, post.longitude, post.danger_level);
-    if (pin) pin.on("click", () => openPostPanel(post, pin));
+    const pin = addDangerPin(
+      pinGroups[post.danger_level],
+      post.latitude,
+      post.longitude,
+      post.danger_level
+    );
+    if (pin) {
+      pin.on("click", () => openPostPanel(post, pin));
+    }
   });
 }
 
+// --- 投稿の詳細カード（Issue #16） ---
+// PCは地図の右に浮かぶカード、スマホは下から出るカード（形は css/pages/index.css で切り替える）
+
 const postPanel = document.getElementById("post-panel");
 const postPanelContent = document.getElementById("post-panel-content");
-let selectedPin = null;
-let panelOpenedAt = 0;
+let selectedPin = null; // いま選んでいるピン（少し大きくして目立たせる）
+let panelOpenedAt = 0; // カードを開いた時刻（開いた直後に閉じてしまわないように使う）
 
-async function renderPostPanel(post, authorName) {
+// カードの中身を作る（表示は js/post-detail.js の共通部品）。
+// いいねボタン（js/like.js、Issue #30）と通報ボタン（js/report.js、Issue #32）を .post-detail-actions に入れる
+// いいね数の読み込みを待つあいだに別のピンが押されたら、古いカードで上書きしない
+async function renderPostPanel(post, authorName, pin) {
   const detail = createPostDetail(post, authorName);
   const actions = detail.querySelector(".post-detail-actions");
   actions.append(await createLikeButton(post.id));
   actions.append(await createReportButton(post.id));
+  if (selectedPin !== pin) return;
   postPanelContent.replaceChildren(detail);
 }
 
 async function openPostPanel(post, pin) {
   selectPin(pin);
-  await renderPostPanel(post, null);
+
+  // 中身を入れ替える
+  await renderPostPanel(post, null, pin);
   postPanel.hidden = false;
   panelOpenedAt = Date.now();
   postPanelContent.scrollTop = 0;
   movePinIntoView(pin);
 
+  // 投稿者の表示名は profiles テーブルから取る（取れなくてもカードは出す）
   const authorName = await loadAuthorName(post.user_id);
-  if (authorName && selectedPin === pin) await renderPostPanel(post, authorName);
+  if (authorName && selectedPin === pin) {
+    await renderPostPanel(post, authorName, pin);
+  }
 }
 
 function closePostPanel() {
@@ -63,8 +95,11 @@ function closePostPanel() {
   selectPin(null);
 }
 
+// 選んだピンを大きくする。前に選んでいたピンは元の大きさに戻す
 function selectPin(pin) {
-  if (selectedPin) selectedPin.setRadius(9);
+  if (selectedPin) {
+    selectedPin.setRadius(9);
+  }
   selectedPin = pin;
   if (pin) {
     pin.setRadius(13);
@@ -72,6 +107,8 @@ function selectPin(pin) {
   }
 }
 
+// カードに隠れないよう、ピンが見える位置まで地図を動かす
+// （PCはカードの左側のまんなか、スマホは上のほう）
 function movePinIntoView(pin) {
   const size = map.getSize();
   const isPhone = window.matchMedia("(max-width: 767px)").matches;
@@ -82,46 +119,69 @@ function movePinIntoView(pin) {
   map.panBy(now.subtract(target));
 }
 
+// 閉じる：×ボタン・地図の何もないところを押す・Esc キー
 document.getElementById("post-panel-close").addEventListener("click", closePostPanel);
+// ピンをダブルクリック（2回タップ）すると、2回目は地図を押したことになるので、開いて0.4秒以内は閉じない
 map.on("click", () => {
-  if (Date.now() - panelOpenedAt > 400) closePostPanel();
+  if (Date.now() - panelOpenedAt > 400) {
+    closePostPanel();
+  }
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closePostPanel();
+  if (event.key === "Escape") {
+    closePostPanel();
+  }
 });
 
+// --- 危険度の凡例と絞り込み（Issue #15・#41） ---
+
+// 地図の左下に「危険度 ●高 ●中 ●低」を出す。色だけだと意味がわからないので、どの色が何かを示す。
+// 色の丸はチェックボックスになっていて、押すとその危険度のピンを出す・隠すを切り替える
 function addLegend() {
   const Legend = L.Control.extend({
     options: { position: "bottomleft" },
+
     onAdd() {
       const box = L.DomUtil.create("div", "map-legend");
       box.title = "色の丸を押すと、その危険度のピンを出す・隠すを切り替えます";
       const heading = L.DomUtil.create("span", "map-legend-title", box);
       heading.textContent = "危険度";
 
+      // 高・中・低の順に、チェックボックス（色の丸）と名前を並べる（色と名前は js/danger.js から取る）
       Object.entries(DANGER_LEVELS).forEach(([key, level]) => {
         const item = L.DomUtil.create("label", "map-legend-item", box);
+
         const checkbox = L.DomUtil.create("input", "map-legend-check", item);
         checkbox.type = "checkbox";
         checkbox.checked = true;
         checkbox.style.setProperty("--level-color", level.color);
         checkbox.setAttribute("aria-label", `危険度「${level.label}」のピンを表示する`);
-        checkbox.addEventListener("change", () => toggleDangerLevel(key, checkbox.checked));
+        checkbox.addEventListener("change", () => {
+          toggleDangerLevel(key, checkbox.checked);
+        });
+
         const name = L.DomUtil.create("span", "", item);
         name.textContent = level.label;
       });
 
+      // 凡例を押しても、地図がクリック・ドラッグされたことにしない
       L.DomEvent.disableClickPropagation(box);
       return box;
     },
   });
+
   map.addControl(new Legend());
 }
 
+// 危険度ごとに、ピンを地図に出す（show = true）・隠す（false）
 function toggleDangerLevel(level, show) {
-  if (show) map.addLayer(pinGroups[level]);
-  else {
-    if (selectedPin && pinGroups[level].hasLayer(selectedPin)) closePostPanel();
+  if (show) {
+    map.addLayer(pinGroups[level]);
+  } else {
+    // いまカードを開いている投稿を隠すときは、カードも閉じる
+    if (selectedPin && pinGroups[level].hasLayer(selectedPin)) {
+      closePostPanel();
+    }
     map.removeLayer(pinGroups[level]);
   }
 }

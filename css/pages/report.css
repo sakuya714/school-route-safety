@@ -82,3 +82,7 @@
   background: var(--color-primary-deep);
   color: #fff;
 }
+
+.report-status.is-success {
+  color: var(--color-primary-text);
+}
