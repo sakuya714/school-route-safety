@@ -37,6 +37,18 @@
           <span>ログアウト</span>
         </button>
       </nav>
+
+      <!-- 投稿一覧（要件定義書 9.7）。タブで「自分の投稿」と「いいねした投稿」を切り替える -->
+      <section class="mypage-posts" aria-labelledby="mypage-posts-heading">
+        <h2 id="mypage-posts-heading" class="mypage-posts-heading">投稿一覧</h2>
+        <div class="mypage-tabs" role="tablist" aria-label="投稿一覧の種類">
+          <button type="button" class="mypage-tab is-active" id="my-posts-tab" role="tab" aria-selected="true" aria-controls="mypage-posts-list" data-post-list="mine">自分の投稿</button>
+          <button type="button" class="mypage-tab" id="liked-posts-tab" role="tab" aria-selected="false" aria-controls="mypage-posts-list" data-post-list="liked">いいねした投稿</button>
+        </div>
+        <p id="mypage-posts-status" class="mypage-posts-status" role="status" aria-live="polite">投稿を読み込んでいます…</p>
+        <div id="mypage-posts-list" class="mypage-posts-list" role="tabpanel" aria-labelledby="my-posts-tab"></div>
+      </section>
+
     </div>
   </main>
 
@@ -46,6 +58,7 @@
   <script src="js/supabase.js"></script>
   <script src="js/danger.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/post-card.js"></script>
   <script src="js/pages/mypage.js"></script>
 </body>
 </html>

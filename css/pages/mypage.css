@@ -146,3 +146,58 @@
     font-size: 24px;
   }
 }
+
+/* 投稿一覧（自分の投稿・いいねした投稿をタブで切り替える。Issue #26・#31） */
+.mypage-posts {
+  margin-top: 8px;
+}
+
+.mypage-posts-heading {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.mypage-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mypage-tab {
+  flex: 1;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-sub);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mypage-tab:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.mypage-tab.is-active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.mypage-posts-status {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.mypage-posts-list {
+  display: grid;
+  gap: 12px;
+}
