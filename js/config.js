@@ -6,5 +6,5 @@
 //
 // 空のままでも画面は開ける（ログインしていない扱いになる）。
 
-const SUPABASE_URL = "";
-const SUPABASE_KEY = "";
+const SUPABASE_URL = "https://ndzdoualrwcfhtiljyts.supabase.co";
+const SUPABASE_KEY = "sb_publishable_AbUQpbysAxad7369rGbcBw_dhlBJXPp";

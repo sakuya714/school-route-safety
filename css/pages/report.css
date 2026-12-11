@@ -1,0 +1,88 @@
+/* 通報ボタンと理由選択（Issue #32）。 */
+.report-button,
+.report-cancel,
+.report-submit {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-button:hover,
+.report-cancel:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.report-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.report-dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.report-form {
+  padding: 20px;
+}
+
+.report-form h3 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.report-reasons {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.report-reasons label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.report-status {
+  min-height: 24px;
+  margin: 10px 0 0;
+  color: var(--color-danger-high);
+  font-size: 14px;
+}
+
+.report-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.report-submit {
+  border-color: var(--color-primary-deep);
+  background: var(--color-primary-deep);
+  color: #fff;
+}
+
+.report-status.is-success {
+  color: var(--color-primary-text);
+}

@@ -1,0 +1,203 @@
+/* マイページ（プロフィール・設定・ログアウト）。 */
+.mypage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.mypage-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.mypage-avatar {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-panel);
+  color: var(--color-text-sub);
+}
+
+.mypage-avatar-image,
+.mypage-avatar-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.mypage-avatar-image {
+  display: block;
+  object-fit: cover;
+}
+
+.mypage-avatar-fallback {
+  width: 44px;
+  height: 44px;
+}
+
+.mypage-profile-text {
+  min-width: 0;
+}
+
+.mypage-profile-label {
+  margin: 0 0 2px;
+  color: var(--color-text-sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mypage-profile h1 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.mypage-status {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+/* 設定・ログアウトのボタン（1行ずつ並べる） */
+.mypage-actions {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.mypage-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mypage-action + .mypage-action {
+  border-top: 1px solid var(--color-border);
+}
+
+.mypage-action:hover {
+  background: var(--color-hover);
+}
+
+.mypage-action svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--color-text-sub);
+}
+
+.mypage-action-arrow {
+  margin-left: auto;
+  color: var(--color-text-sub);
+  font-size: 20px;
+}
+
+/* ログアウトは危険度の「高」と同じ赤で、ほかの操作と区別する */
+.mypage-action-logout,
+.mypage-action-logout svg {
+  color: var(--color-danger-high);
+}
+
+@media (min-width: 768px) {
+  .mypage-profile {
+    padding: 24px;
+  }
+
+  .mypage-avatar {
+    width: 88px;
+    height: 88px;
+  }
+
+  .mypage-avatar-fallback {
+    width: 52px;
+    height: 52px;
+  }
+
+  .mypage-profile h1 {
+    font-size: 24px;
+  }
+}
+
+/* 投稿一覧（自分の投稿・いいねした投稿をタブで切り替える。Issue #26・#31） */
+.mypage-posts {
+  margin-top: 8px;
+}
+
+.mypage-posts-heading {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.mypage-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mypage-tab {
+  flex: 1;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-sub);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mypage-tab:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.mypage-tab.is-active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.mypage-posts-status {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.mypage-posts-list {
+  display: grid;
+  gap: 12px;
+}
