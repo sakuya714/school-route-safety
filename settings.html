@@ -14,7 +14,7 @@
     <section class="settings-page" aria-labelledby="settings-title">
       <header class="settings-header">
         <h1 id="settings-title">設定</h1>
-        <p>プロフィールの表示名とアイコンを変更できます。</p>
+        <p>プロフィール（表示名・アイコン）と、ログインに使うメールアドレス・パスワードを変更できます。</p>
       </header>
 
       <form id="display-name-form" class="settings-form" novalidate>
@@ -53,6 +53,54 @@
 
         <p id="avatar-status" class="settings-status" role="status" aria-live="polite" hidden></p>
         <button id="save-avatar" class="settings-submit" type="submit" disabled>アイコンを保存する</button>
+      </form>
+
+      <!-- メールアドレスの変更（Issue #43）。確認メールのリンクを押すと切り替わる -->
+      <form id="email-form" class="settings-form" novalidate>
+        <div class="settings-field">
+          <label for="new-email">メールアドレス</label>
+          <p class="settings-help">いまのメールアドレス：<span id="current-email">読み込み中…</span></p>
+          <input id="new-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="新しいメールアドレス" required aria-describedby="email-help new-email-error">
+          <p id="email-help" class="settings-help">新しいメールアドレスに確認メールが届きます。メールのリンクを押すと切り替わります。</p>
+          <p id="new-email-error" class="settings-error" role="alert"></p>
+        </div>
+
+        <p id="email-status" class="settings-status" role="status" aria-live="polite" hidden></p>
+        <button id="save-email" class="settings-submit" type="submit">メールアドレスを変更する</button>
+      </form>
+
+      <!-- パスワードの変更（Issue #43） -->
+      <form id="password-form" class="settings-form" novalidate>
+        <div class="settings-field">
+          <label for="new-password">新しいパスワード</label>
+          <input id="new-password" name="password" type="password" minlength="8" autocomplete="new-password" required aria-describedby="new-password-help new-password-error">
+          <p id="new-password-help" class="settings-help">8文字以上で入力してください。</p>
+          <p id="new-password-error" class="settings-error" role="alert"></p>
+        </div>
+
+        <div class="settings-field">
+          <label for="confirm-password">新しいパスワード（確認のためもう一度）</label>
+          <input id="confirm-password" name="password_confirm" type="password" autocomplete="new-password" required aria-describedby="confirm-password-error">
+          <p id="confirm-password-error" class="settings-error" role="alert"></p>
+        </div>
+
+        <p id="password-status" class="settings-status" role="status" aria-live="polite" hidden></p>
+        <button id="save-password" class="settings-submit" type="submit">パスワードを変更する</button>
+      </form>
+
+      <!-- アカウント削除（Issue #43）。元に戻せないので、確認のチェックを入れてから押す -->
+      <form id="delete-form" class="settings-form settings-danger" novalidate>
+        <div class="settings-field">
+          <span class="settings-label">アカウント削除</span>
+          <p class="settings-help">アカウントを消すと、プロフィール・投稿・画像・いいね・通報がすべて消え、元に戻せません。</p>
+          <label class="settings-check">
+            <input id="delete-confirm" type="checkbox">
+            <span>すべて消えて元に戻せないことを理解しました</span>
+          </label>
+        </div>
+
+        <p id="delete-status" class="settings-status" role="status" aria-live="polite" hidden></p>
+        <button id="delete-account" class="settings-submit settings-delete" type="submit" disabled>アカウントを削除する</button>
       </form>
 
       <a class="settings-back" href="mypage.html">マイページへ戻る</a>

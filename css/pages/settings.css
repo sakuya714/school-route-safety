@@ -39,7 +39,9 @@
   font-weight: 700;
 }
 
-.settings-field input[type="text"] {
+.settings-field input[type="text"],
+.settings-field input[type="email"],
+.settings-field input[type="password"] {
   width: 100%;
   min-height: 48px;
   padding: 10px 12px;
@@ -154,6 +156,36 @@
   justify-self: center;
   color: var(--color-primary-text);
   font-weight: 700;
+}
+
+/* アカウント削除：ほかの設定と区別するため、枠と文字を危険度「高」の赤にする */
+.settings-danger {
+  border-color: var(--color-danger-high);
+}
+
+.settings-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.settings-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 1px 0 0;
+  accent-color: var(--color-danger-high);
+}
+
+.settings-delete {
+  background: var(--color-danger-high);
+}
+
+.settings-delete:disabled {
+  cursor: not-allowed;
 }
 
 @media (min-width: 768px) {
