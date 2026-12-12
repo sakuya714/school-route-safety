@@ -110,10 +110,12 @@ images/
   logo.svg        ロゴ（ブラウザのタブのアイコンにも使う）
 supabase/
   schema.sql      DB のテーブル・権限（RLS）・画像の置き場所（Supabase の SQL Editor で流す）
-  seed.sql        デモ用のダミー投稿10件
+  seed.sql        デモ用の投稿30件
 docs/
   要件定義書.md   何を作るか
   画面遷移図.md   ページのつながりの図
+  デモ台本.md     発表で見せる順番と、前日にやること
+  写真の出典.md   デモ用の投稿の写真を撮った人・ライセンス
 ```
 
 ### 事故データ（`data/accidents-amagasaki-2025.json`）

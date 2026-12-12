@@ -52,7 +52,7 @@ function setLocation(latitude, longitude) {
       radius: 11,
       color: "#ffffff",
       weight: 3,
-      fillColor: "#9AA3AD",
+      fillColor: getPinColor(form.elements["danger-level"].value),
       fillOpacity: 1,
     }).addTo(map);
   }
@@ -96,7 +96,8 @@ async function loadPost() {
       .eq("id", postId)
       .maybeSingle();
 
-    if (error) {
+    // 22P02：URL の id の形が正しくない（そういう投稿は無いので、下の「編集できません」にする）
+    if (error && error.code !== "22P02") {
       console.error("投稿の読み込みに失敗しました", error);
       showStatus("投稿を読み込めませんでした。時間をおいて、もう一度お試しください。");
       return;
@@ -130,7 +131,11 @@ async function loadPost() {
 form.elements.title.addEventListener("input", () => clearError("title", form.elements.title));
 form.elements.content.addEventListener("input", () => clearError("content", form.elements.content));
 form.querySelectorAll('input[name="danger-level"]').forEach((radio) => {
-  radio.addEventListener("change", () => clearError("danger", form.querySelector(".danger-level-selector")));
+  radio.addEventListener("change", () => {
+    clearError("danger", form.querySelector(".danger-level-selector"));
+    // 危険度を選び直したら、ピンの色も変える
+    if (marker) marker.setStyle({ fillColor: getPinColor(radio.value) });
+  });
 });
 
 form.addEventListener("submit", async (event) => {

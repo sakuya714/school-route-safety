@@ -67,6 +67,11 @@
   box-sizing: border-box;
 }
 
+/* 入力のまちがいなどで画面が自動で動くとき、直す欄（と上の見出し）がスマホの上下のバーに隠れないようにする */
+html {
+  scroll-padding: calc(var(--topbar-height) + 48px) 0 calc(var(--bottom-nav-height) + 24px);
+}
+
 body {
   margin: 0;
   background: var(--color-background);
@@ -270,6 +275,10 @@ a {
 
 /* ---------- 画面幅 768px 以上（PC）だけ上書き ---------- */
 @media (min-width: 768px) {
+  html {
+    scroll-padding: 48px 0 24px; /* PCには上下のバーがない */
+  }
+
   .topbar,
   .bottom-nav {
     display: none;

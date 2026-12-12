@@ -10,3 +10,9 @@ const DANGER_LEVELS = {
   medium: { label: "中", color: "#F4B942" },
   low: { label: "低", color: "#5BAE72" },
 };
+
+// 場所を選ぶピンの色（投稿・投稿編集で使う）。危険度がまだ選ばれていないときは灰色
+function getPinColor(dangerLevel) {
+  const level = DANGER_LEVELS[dangerLevel];
+  return level ? level.color : "#9AA3AD";
+}

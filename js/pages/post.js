@@ -44,7 +44,8 @@ async function loadPost() {
       .eq("id", postId)
       .maybeSingle();
 
-    if (error) throw error;
+    // 22P02：URL の id の形が正しくない（そういう投稿は無いので、下の「見つかりません」にする）
+    if (error && error.code !== "22P02") throw error;
     if (!post) {
       showPostStatus("投稿が見つかりません");
       return;
