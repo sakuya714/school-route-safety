@@ -253,6 +253,13 @@ avatarForm.addEventListener("submit", async (event) => {
     avatarFileInput.value = "";
     showCurrentAvatar(currentAvatarUrl);
     showStatus(avatarStatus, "アイコンを保存しました。マイページにも反映されています。");
+
+    // 使わなくなった前のアイコンを消す（消せなくても保存はできているので、コンソールに出すだけ）
+    try {
+      await removeMyImages("avatars", user.id, path);
+    } catch (error) {
+      console.error("前のアイコンを消せませんでした", error);
+    }
   } catch (error) {
     console.error("アイコンの保存に失敗しました", error);
     showStatus(avatarStatus, "アイコンを保存できませんでした。通信状態を確認して、もう一度お試しください。", true);
@@ -420,13 +427,15 @@ deleteConfirm.addEventListener("change", () => {
   deleteButton.disabled = !deleteConfirm.checked;
 });
 
-// バケットの「自分のユーザーID のフォルダ」にある画像を全部消す
-async function removeMyImages(bucket, userId) {
+// バケットの「自分のユーザーID のフォルダ」にある画像を全部消す（keepPath を渡すと、その1枚だけ残す）
+async function removeMyImages(bucket, userId, keepPath = null) {
   const { data: files, error } = await supabaseClient.storage.from(bucket).list(userId, { limit: 1000 });
   if (error) {
     throw error;
   }
-  const paths = (files || []).map((file) => `${userId}/${file.name}`);
+  const paths = (files || [])
+    .map((file) => `${userId}/${file.name}`)
+    .filter((path) => path !== keepPath);
   if (paths.length > 0) {
     const { error: removeError } = await supabaseClient.storage.from(bucket).remove(paths);
     if (removeError) {
