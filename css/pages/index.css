@@ -25,7 +25,8 @@ body[data-page="map"] .main {
 /* ---------- 地図の下のボタン ----------
    左：事故データ・危険度　右：現在地・拡大と縮小
    どれも高さ 44px で、下の端をそろえて1列に並べる。
-   地図がせまいとき（スマホなど）は、右の2つを1段上に置く */
+   地図がせまくなったら、拡大・縮小だけを「現在地」の上に移す。
+   スマホの幅では「現在地」も入らないので、右の2つを1段上に並べる */
 .map-full {
   container: map / inline-size; /* 画面ではなく、地図の幅で並べ方を決める（サイドバーを広げると地図はせまくなる） */
 }
@@ -90,22 +91,25 @@ body[data-page="map"] .main {
   outline-offset: -4px; /* 丸い枠からはみ出して切れないよう、内側に出す */
 }
 
-@container map (max-width: 680px) {
+@container map (max-width: 639px) {
   .map-full .leaflet-bottom.leaflet-left {
     left: 12px;
   }
 
   .map-full .leaflet-bottom.leaflet-right {
-    --map-bottom: 78px; /* 26 ＋ ボタン1段 44 ＋ すき間 8 */
     right: 12px;
+    flex-direction: column-reverse; /* 拡大・縮小を「現在地」の上に置く */
   }
 
   .map-full .leaflet-bottom .leaflet-control-attribution {
     right: -12px;
   }
+}
 
-  .map-accident-verb {
-    display: none;
+@container map (max-width: 519px) {
+  .map-full .leaflet-bottom.leaflet-right {
+    --map-bottom: 78px; /* 26 ＋ ボタン1段 44 ＋ すき間 8 */
+    flex-direction: row;
   }
 }
 
@@ -579,18 +583,25 @@ body[data-page="map"] .main {
 }
 
 /* 地図がせまいときは、1段上の「現在地」のさらに上に出典を出す */
-@container map (max-width: 680px) {
+@container map (max-width: 519px) {
   .map-accident-note {
     bottom: calc(100% + 60px);
   }
 }
 
 /* 小さいスマホ：事故データと危険度が横に並びきるよう、すき間を詰める。さらに小さいときは「危険度」の文字を省く */
-@container map (max-width: 374px) {
+@container map (max-width: 399px) {
   .map-accident-toggle,
   .map-legend {
     gap: 8px;
-    padding: 0 12px;
+    padding: 0 10px;
+  }
+}
+
+@container map (max-width: 374px) {
+  .map-accident-toggle,
+  .map-legend {
+    font-size: 12px;
   }
 }
 
