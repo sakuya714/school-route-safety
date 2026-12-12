@@ -585,6 +585,21 @@ body[data-page="map"] .main {
   }
 }
 
+/* 小さいスマホ：事故データと危険度が横に並びきるよう、すき間を詰める。さらに小さいときは「危険度」の文字を省く */
+@container map (max-width: 374px) {
+  .map-accident-toggle,
+  .map-legend {
+    gap: 8px;
+    padding: 0 12px;
+  }
+}
+
+@container map (max-width: 340px) {
+  .map-legend-title {
+    display: none;
+  }
+}
+
 /* スマホ：出典を出しているあいだは、その高さのぶん一覧を短くする（PCは左下と右上で離れている） */
 @media (max-width: 767px) {
   .map-list.is-short {
