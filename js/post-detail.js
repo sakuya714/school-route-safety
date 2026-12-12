@@ -8,7 +8,8 @@
 // post は posts テーブルの1行（title・description・danger_level・image_url・created_at を使う）。
 // authorName は投稿者の表示名（profiles.display_name）。わからないときは null でよい。
 //
-// いいね（#30）・通報（#32）のボタンは、戻り値の中の .post-detail-actions に入れる。
+// 一番下の .post-detail-actions には、危険度の札が入っている。
+// いいね（#30）・通報（#32）のボタンも、戻り値の中の .post-detail-actions に入れると横に並ぶ。
 //   例）detail.querySelector(".post-detail-actions").append(likeButton);
 //
 // 投稿者の表示名は loadAuthorName(post.user_id) で取れる（取れなかったら null）。
@@ -30,18 +31,6 @@ function createPostDetail(post, authorName) {
   const body = document.createElement("div");
   body.className = "post-detail-body";
 
-  // 危険度（色の丸＋「危険度 高」の札）。カードの上の線と札の色も危険度の色にする
-  const level = DANGER_LEVELS[post.danger_level];
-  const danger = document.createElement("p");
-  danger.className = "post-detail-level";
-  if (level) {
-    article.style.setProperty("--level-color", level.color);
-    const dot = document.createElement("span");
-    dot.className = "post-detail-dot";
-    dot.style.background = level.color;
-    danger.append(dot, `危険度 ${level.label}`);
-  }
-
   // ユーザーが書いた文字（タイトル・表示名・本文）は textContent で入れる。
   // innerHTML に入れると、悪意のある文字列でページを壊されるため
   const title = document.createElement("h2");
@@ -57,11 +46,23 @@ function createPostDetail(post, authorName) {
   text.className = "post-detail-text";
   text.textContent = post.description;
 
-  // いいね・通報のボタンを入れる場所（#30・#32 で中身を入れる）
+  // 危険度の札と、いいね・通報のボタンを横に並べる場所（ボタンは使う側で入れる）
   const actions = document.createElement("div");
   actions.className = "post-detail-actions";
 
-  body.append(danger, title, meta, text, actions);
+  // 危険度（色の丸＋「危険度 高」の札）。カードの上の線と札の色も危険度の色にする
+  const level = DANGER_LEVELS[post.danger_level];
+  if (level) {
+    article.style.setProperty("--level-color", level.color);
+    const danger = document.createElement("span");
+    danger.className = "post-detail-level";
+    const dot = document.createElement("span");
+    dot.className = "post-detail-dot";
+    danger.append(dot, `危険度 ${level.label}`);
+    actions.append(danger);
+  }
+
+  body.append(title, meta, text, actions);
   article.append(body);
   return article;
 }

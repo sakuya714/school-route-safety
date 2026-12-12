@@ -214,7 +214,8 @@ body[data-page="map"] .main {
 }
 
 /* 写真が無い投稿は、タイトルが閉じるボタンにかぶらないよう右をあける */
-.post-panel .post-detail-body:first-child .post-detail-title {
+.post-panel .post-detail-body:first-child .post-detail-title,
+.post-popup .post-detail-body:first-child .post-detail-title {
   padding-right: 36px;
 }
 
@@ -240,7 +241,6 @@ body[data-page="map"] .main {
 }
 
 /* Leaflet が吹き出しの中の p に付ける余白を、投稿の詳細の余白（css/style.css）に戻す */
-.post-popup .leaflet-popup-content .post-detail-level,
 .post-popup .leaflet-popup-content .post-detail-text {
   margin: 0;
 }

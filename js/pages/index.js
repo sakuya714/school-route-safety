@@ -372,7 +372,7 @@ function renderList() {
       const pin = pinsByPostId[post.id];
       if (!pin) return;
       // 遠くの投稿でも見えるよう、ある程度まで拡大してから開く
-      map.setView(pin.getLatLng(), Math.max(map.getZoom(), 15), { animate: false });
+      showAtVisibleCenter(pin.getLatLng(), Math.max(map.getZoom(), 15));
       openPostPanel(post, pin);
     });
 
@@ -402,10 +402,16 @@ listToggle.addEventListener("click", () => {
 // スマホは最初はたたんでおく（地図を広く見せる）
 setListOpen(!isPhone());
 
-// 最初の画面：一覧に隠れていない部分の真ん中に尼崎市が来るよう、一覧の幅の半分だけずらす
-if (!isNarrowMap()) {
-  map.panBy([LIST_SPACE / 2, 0], { animate: false });
+// その場所が、一覧に隠れていない部分の真ん中に来るように地図を動かす（PCは一覧の幅の半分だけずらす）
+function showAtVisibleCenter(latLng, zoom) {
+  map.setView(latLng, zoom, { animate: false });
+  if (!isNarrowMap()) {
+    map.panBy([LIST_SPACE / 2, 0], { animate: false });
+  }
 }
+
+// 最初の画面は、見えている部分の真ん中に尼崎市を出す
+showAtVisibleCenter(AMAGASAKI_CENTER, DEFAULT_ZOOM);
 
 // --- 警察庁の事故データ（Issue #40、FR-14） ---
 // 尼崎市で2025年に起きた人身事故の場所を、小さい灰色の点で重ねる。最初は出さず、ボタンを押したときだけ出す。
