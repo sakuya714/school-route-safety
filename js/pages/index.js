@@ -85,7 +85,7 @@ let panelOpenedAt = 0; // カードを開いた時刻（開いた直後に閉じ
 // 吹き出しが右の一覧（PC）や上の件数（スマホ）、下のボタンに隠れないよう、地図を動かすときにあける幅
 function getPopupPadding() {
   return isNarrowMap()
-    ? { autoPanPaddingTopLeft: [12, 84], autoPanPaddingBottomRight: [12, 90] }
+    ? { autoPanPaddingTopLeft: [12, 84], autoPanPaddingBottomRight: [12, 130] }
     : { autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [LIST_SPACE, 90] };
 }
 
@@ -440,7 +440,7 @@ function addAccidentToggle() {
       const checkbox = L.DomUtil.create("input", "map-accident-check", label);
       checkbox.type = "checkbox";
       const name = L.DomUtil.create("span", "", label);
-      name.innerHTML = '事故データ<span class="map-accident-verb">を表示</span>'; // せまい画面では「を表示」を省く
+      name.textContent = "事故データを表示";
 
       checkbox.addEventListener("change", async () => {
         if (!checkbox.checked) {
