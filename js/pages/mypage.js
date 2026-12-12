@@ -1,4 +1,5 @@
 // マイページ（mypage.html）：プロフィール・自分の投稿・いいねした投稿。
+// PCでは、投稿を押すと右側に詳細を出す。せまい画面では投稿詳細ページ（post.html）へ移る。
 
 const mypageName = document.getElementById("mypage-name");
 const mypageAvatar = document.getElementById("mypage-avatar");
@@ -56,7 +57,7 @@ async function loadMyProfile(user) {
 async function loadMyPosts() {
   const { data, error } = await supabaseClient
     .from("posts")
-    .select("id, title, danger_level, image_url, created_at")
+    .select(POST_COLUMNS)
     .eq("user_id", mypageUser.id)
     .order("created_at", { ascending: false });
 
@@ -77,7 +78,7 @@ async function loadLikedPosts() {
 
   const { data: posts, error: postsError } = await supabaseClient
     .from("posts")
-    .select("id, title, danger_level, image_url, created_at")
+    .select(POST_COLUMNS)
     .in("id", postIds)
     .order("created_at", { ascending: false });
 
@@ -90,6 +91,9 @@ let postListRequest = 0; // タブを素早く切り替えたとき、古い一�
 
 async function showPostList(listType) {
   const request = ++postListRequest;
+  closeDetail();
+  // 開いているタブを URL に残す（投稿詳細ページから戻ったときに、同じタブを開くため）
+  history.replaceState(null, "", listType === "liked" ? "#liked" : location.pathname);
   mypageTabs.forEach((tab) => {
     const selected = tab.dataset.postList === listType;
     tab.classList.toggle("is-active", selected);
@@ -112,7 +116,16 @@ async function showPostList(listType) {
       return;
     }
 
-    mypagePostsList.replaceChildren(...posts.map((post) => createPostCard(post)));
+    mypagePostsList.replaceChildren(...posts.map((post) => {
+      const card = createPostCard(post, listType === "liked" ? "liked" : null);
+      card.addEventListener("click", (event) => {
+        // せまい画面や、新しいタブで開く操作（Ctrl・⌘ などを押しながら）のときは、ふつうのリンクとして動かす
+        if (!wideScreen.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openDetail(post, card, listType);
+      });
+      return card;
+    }));
     mypagePostsStatus.hidden = true;
   } catch (error) {
     if (request !== postListRequest) return;
@@ -120,6 +133,70 @@ async function showPostList(listType) {
     mypagePostsStatus.textContent = "投稿一覧を読み込めませんでした。時間をおいて、ページを再読み込みしてください。";
   }
 }
+
+// --- 右側に出す投稿の詳細（PCだけ） ---
+
+const wideScreen = window.matchMedia("(min-width: 1024px)"); // css/pages/mypage.css で右側を出す幅と同じ
+const detailEmpty = document.getElementById("mypage-detail-empty");
+const detailView = document.getElementById("mypage-detail");
+const detailContent = document.getElementById("mypage-detail-content");
+const detailError = document.getElementById("mypage-detail-error");
+let detailRequest = 0; // 続けて別の投稿を押したとき、古い詳細で上書きしないための番号
+
+async function openDetail(post, card, listType) {
+  const request = ++detailRequest;
+  selectCard(card);
+
+  let view;
+  try {
+    view = await createPostView(post, {
+      canEdit: listType === "mine", // 「いいねした投稿」では、自分の投稿でも編集・削除を出さない
+      onDeleted: () => showPostList("mine"),
+      onError: (message) => {
+        detailError.textContent = message;
+        detailError.hidden = false;
+      },
+    });
+  } catch (error) {
+    console.error("投稿の詳細を表示できませんでした", error);
+    if (request === detailRequest) location.href = card.href; // 右に出せないときは、詳細ページを開く
+    return;
+  }
+  if (request !== detailRequest) return;
+
+  detailError.hidden = true;
+  detailContent.replaceChildren(view);
+  detailEmpty.hidden = true;
+  // いったん隠してから出すと、投稿を変えるたびに、ふわっと出る動きがつく
+  detailView.hidden = true;
+  void detailView.offsetWidth;
+  detailView.hidden = false;
+  detailView.parentElement.scrollTop = 0;
+  showPostLocation(post);
+}
+
+function closeDetail() {
+  detailRequest++;
+  selectCard(null);
+  detailView.hidden = true;
+  detailEmpty.hidden = false;
+}
+
+// いま右に出している投稿のカードに色を付ける
+function selectCard(card) {
+  mypagePostsList.querySelectorAll(".post-card.is-selected").forEach((selected) => {
+    selected.classList.remove("is-selected");
+  });
+  if (card) card.classList.add("is-selected");
+}
+
+// 閉じる：×ボタン・Esc キー（通報の画面を開いているあいだの Esc は、その画面を閉じるだけ）
+document.getElementById("mypage-detail-close").addEventListener("click", closeDetail);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !document.querySelector("dialog[open]")) {
+    closeDetail();
+  }
+});
 
 // ログインを確かめてから、プロフィールと「自分の投稿」を読み込む
 async function initMyPage() {
@@ -137,7 +214,8 @@ async function initMyPage() {
   mypageTabs.forEach((tab) => {
     tab.addEventListener("click", () => showPostList(tab.dataset.postList));
   });
-  await Promise.all([loadMyProfile(mypageUser), showPostList("mine")]);
+  const firstTab = location.hash === "#liked" ? "liked" : "mine";
+  await Promise.all([loadMyProfile(mypageUser), showPostList(firstTab)]);
 }
 
 initMyPage();

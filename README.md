@@ -95,11 +95,12 @@ js/
   supabase.js     Supabase への接続・ログイン状態の確認・ログアウト
   danger.js       危険度（高・中・低）の表示名と色
   map.js          地図を出す・危険度のピンを立てる（Leaflet + OpenStreetMap）
-  post-detail.js  投稿1件の詳細の表示（マップのカードと post.html で使う）
+  post-detail.js  投稿1件の詳細の表示（マップのカード・投稿詳細・マイページで使う）
+  post-view.js    投稿1件をまるごと出す（詳細・いいね・通報・編集・削除・場所の地図。投稿詳細・マイページで使う）
   post-card.js    投稿一覧の1件分のカード（マイページで使う）
-  post-image.js   投稿の画像の選択・チェック・保存・削除（投稿・投稿編集・投稿詳細で使う）
-  like.js         いいねボタン（マップのカードと post.html で使う）
-  report.js       通報ボタン（マップのカードと post.html で使う）
+  post-image.js   投稿の画像の選択・チェック・保存・削除（投稿・投稿編集・投稿詳細・マイページで使う）
+  like.js         いいねボタン（マップのカード・投稿詳細・マイページで使う）
+  report.js       通報ボタン（マップのカード・投稿詳細・マイページで使う）
   theme.js        ライト／ダークと、PCサイドバーの開閉を覚えておく
   nav.js          全ページ共通のナビ（スマホの上部バー・下部ナビ、PCの左サイドバー）
   pages/          ページ専用の動き
@@ -151,7 +152,7 @@ supabase/
 4. **2ページ以上で使う処理は共通にする。** 例：地図の表示（マップ・投稿・投稿詳細で使う）は `js/map.js`
 5. **色は `var(--color-text)` のように書く。** `#ffffff` などを直接書くと、ダークモードで色が変わらなくなる
 6. **ユーザーが書いた文字（タイトル・本文・表示名）は `textContent` で入れる。** `innerHTML` に直接入れると、悪意のある文字列でページを壊される
-7. **地図を使うページ（マップ・投稿・投稿詳細）だけ、Leaflet と `js/map.js` を読み込む。** 地図の画像は OpenStreetMap で、登録・キーは不要（右下のクレジット表示が利用の条件なので消さない）
+7. **地図を使うページ（マップ・投稿・投稿編集・投稿詳細・マイページ）だけ、Leaflet と `js/map.js` を読み込む。** 地図の画像は OpenStreetMap で、登録・キーは不要（右下のクレジット表示が利用の条件なので消さない）
 
    ```html
    <!-- <head> の css/style.css の上 -->
@@ -163,7 +164,7 @@ supabase/
    ```
 
    地図を入れたい場所に `<div id="map" class="map"></div>` を置き、ページのJSで `createMap("map")` を呼ぶ。高さはふだん 360px なので、変えたいときは `css/pages/` で上書きする
-8. **投稿の詳細を出すページ（マップ・投稿詳細）は、`js/post-detail.js` も読み込む。** `createPostDetail(post, 表示名)` で、マップのカードと同じ見た目の詳細が作れる
+8. **投稿の詳細を出すページ（マップ・投稿詳細・マイページ）は、`js/post-detail.js` も読み込む。** `createPostDetail(post, 表示名)` で、マップのカードと同じ見た目の詳細が作れる
 
    ```html
    <!-- 末尾の js/nav.js の下（js/pages/〇〇.js より上） -->
@@ -187,11 +188,13 @@ supabase/
 | `addDangerPin()` | 危険度の色の丸いピンを立てる | `addDangerPin(map, 34.7334, 135.4065, "high");` |
 | `addLocateButton()` | 地図の右下に「現在地」ボタンを付ける（押したときだけ位置を取る。保存はしない） | `addLocateButton(map);` |
 | `showMapMessage()` | 地図の上に案内を出す（6秒で消える。`true` を付けると消えない） | `showMapMessage(map, "読み込めませんでした。", true);` |
-| `createPostDetail()` | 投稿1件の詳細（写真・危険度・タイトル・投稿者・投稿日・本文）を作る（`js/post-detail.js`）。いいね・通報のボタンは中の `.post-detail-actions` に入れる | `box.append(createPostDetail(post, "表示名"));` |
+| `createPostDetail()` | 投稿1件の詳細（写真・危険度・タイトル・投稿者・投稿日・本文）を作る（`js/post-detail.js`）。中の `.post-detail-actions` に危険度の札が入っていて、いいね・通報のボタンもここに入れると、同じ形で横に並ぶ | `box.append(createPostDetail(post, "表示名"));` |
 | `loadAuthorName()` | 投稿者の表示名を profiles から取る（`js/post-detail.js`。取れなかったら `null`） | `const name = await loadAuthorName(post.user_id);` |
+| `createPostView()` | `createPostDetail()` に、いいね・通報と、自分の投稿なら編集・削除まで付けて作る（`js/post-view.js`）。`canEdit: false` で編集・削除を出さない | `box.append(await createPostView(post, { onDeleted, onError }));` |
+| `showPostLocation()` | 投稿の場所の小さい地図を出す（`js/post-view.js`。HTML に `#post-location` と `#post-map` を置いておく） | `showPostLocation(post);` |
 | `createLikeButton()` | いいねボタン（数つき。押すと付ける／外す）を作る（`js/like.js`。見た目は `css/pages/like.css`） | `actions.append(await createLikeButton(post.id));` |
 | `createReportButton()` | 通報ボタン（押すと理由を選ぶ画面が出る）を作る（`js/report.js`。見た目は `css/pages/report.css`） | `actions.append(await createReportButton(post.id));` |
-| `createPostCard()` | 投稿一覧の1件分のカード（押すと投稿詳細へ）を作る（`js/post-card.js`） | `list.append(createPostCard(post));` |
+| `createPostCard()` | 投稿一覧の1件分のカード（押すと投稿詳細へ）を作る（`js/post-card.js`） | `list.append(createPostCard(post));`／いいねした投稿なら `createPostCard(post, "liked")` |
 | `setupPostImagePicker()` | 画像を選ぶ欄を動かす（形式・5MB のチェックとプレビュー。`js/post-image.js`）。`.file` に選んだ画像が入る | `const picker = setupPostImagePicker("post-image");` |
 | `uploadPostImage()`／`removePostImage()` | 投稿の画像を Storage に上げる（`{ path, url }` が返る）／消す（`js/post-image.js`） | `const uploaded = await uploadPostImage(picker.file, user.id);` |
 | `setTheme()` | ライト／ダークを切り替える | `setTheme("dark")` |

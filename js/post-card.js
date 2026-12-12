@@ -1,11 +1,12 @@
 // 投稿一覧で使う、投稿1件分の共通カード（Issue #24）。
 //   例）container.append(createPostCard(post));
 // post は posts テーブルの1行（id・title・danger_level・image_url・created_at を使う）。
+// from に "liked" を渡すと、投稿詳細ページに「いいねした投稿」から来たことを伝える（編集・削除を出さない）。
 // 投稿者が入力した文字列は innerHTML ではなく textContent で表示する。
-function createPostCard(post) {
+function createPostCard(post, from) {
   const link = document.createElement("a");
   link.className = "post-card";
-  link.href = `post.html?id=${encodeURIComponent(post.id)}`;
+  link.href = `post.html?id=${encodeURIComponent(post.id)}${from ? `&from=${from}` : ""}`;
   link.setAttribute("aria-label", `${post.title || "投稿"}の詳細を開く`);
 
   if (post.image_url) {

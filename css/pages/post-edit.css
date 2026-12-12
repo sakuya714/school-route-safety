@@ -45,12 +45,6 @@
   accent-color: var(--color-danger-high);
 }
 
-.post-edit-back {
-  justify-self: center;
-  color: var(--color-primary-text);
-  font-weight: 700;
-}
-
 @media (min-width: 768px) {
   .post-edit-page {
     grid-template-columns: minmax(0, 1fr) 420px;

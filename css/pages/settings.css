@@ -152,12 +152,6 @@
   cursor: wait;
 }
 
-.settings-back {
-  justify-self: center;
-  color: var(--color-primary-text);
-  font-weight: 700;
-}
-
 /* アカウント削除：ほかの設定と区別するため、枠と文字を危険度「高」の赤にする */
 .settings-danger {
   border-color: var(--color-danger-high);
