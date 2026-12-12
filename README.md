@@ -103,11 +103,26 @@ js/
   theme.js        ライト／ダークと、PCサイドバーの開閉を覚えておく
   nav.js          全ページ共通のナビ（スマホの上部バー・下部ナビ、PCの左サイドバー）
   pages/          ページ専用の動き
+data/
+  accidents-amagasaki-2025.json  尼崎市の事故データ（警察庁のデータを加工。下の「事故データ」）
+images/
+  logo.svg        ロゴ（ブラウザのタブのアイコンにも使う）
 supabase/
   schema.sql      DB のテーブル・権限（RLS）・画像の置き場所（Supabase の SQL Editor で流す）
   seed.sql        デモ用のダミー投稿10件
 要件定義書.md      何を作るか
 ```
+
+### 事故データ（`data/accidents-amagasaki-2025.json`）
+
+マップの「事故データを表示」で出す灰色の点。警察庁の[交通事故統計情報のオープンデータ](https://www.npa.go.jp/publications/statistics/koutsuu/opendata/index_opendata.html)（2025年の本票）を加工して作った。2025年に尼崎市で起きた人身事故 1,117件（物損事故は含まない）。
+
+- **作り方**：都道府県コード `63`・市区町村コード `202` の行だけを抜き出し、緯度経度（世界測地系の度分秒）を小数の度に直した。件数は減らしていない
+- **残した項目**：場所・発生した月と時・事故類型・事故内容だけ。当事者の年齢など、地図に使わない項目は入れていない
+- **使うときの決まり**（[警察庁の利用規約](https://www.npa.go.jp/rules/index.html)・[PDL1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0)）
+  - 点を出している画面に、出典と「加工して作成」（だれが加工したかも）を必ず出す。発表スライドに画面や件数をのせるときも同じ
+  - 国や警察庁が作ったもの・認めたもののように見せない。警察庁のロゴも使わない
+  - データの中身（場所や件数）を書きかえない
 
 ## 5. ページの作り方
 
@@ -197,6 +212,7 @@ supabase/
 - service_role key / secret key のコミット（`js/config.js` に書く Publishable key は公開用なのでOK）
 - Issue と関係ない大きな変更
 - 要件定義書にない機能の追加・勝手な仕様変更
+- 事故データの出典・OpenStreetMap のクレジットを消すこと（利用の条件）
 
 ## 9. AIに手伝ってもらうとき
 
