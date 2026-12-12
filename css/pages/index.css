@@ -22,12 +22,99 @@ body[data-page="map"] .main {
   }
 }
 
+/* ---------- 地図の下のボタン ----------
+   左：事故データ・危険度　右：現在地・拡大と縮小
+   どれも高さ 44px で、下の端をそろえて1列に並べる。
+   地図がせまいとき（スマホなど）は、右の2つを1段上に置く */
+.map-full {
+  container: map / inline-size; /* 画面ではなく、地図の幅で並べ方を決める（サイドバーを広げると地図はせまくなる） */
+}
+
+.map-full .leaflet-bottom {
+  --map-bottom: 26px; /* 下のクレジット（OpenStreetMap）にかぶらない高さ */
+  bottom: var(--map-bottom);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.map-full .leaflet-bottom.leaflet-left {
+  left: 16px;
+}
+
+.map-full .leaflet-bottom.leaflet-right {
+  right: 16px;
+}
+
+.map-full .leaflet-bottom .leaflet-control {
+  margin: 0;
+}
+
+/* クレジットは地図の右下のすみに置く（表示が利用の条件なので消さない） */
+.map-full .leaflet-bottom .leaflet-control-attribution {
+  position: absolute;
+  right: -16px;
+  bottom: calc(-1 * var(--map-bottom));
+  white-space: nowrap;
+}
+
+.map-full .map-locate-button {
+  padding: 0 16px 0 12px;
+  font-size: 13px;
+}
+
+/* 拡大・縮小：ほかのボタンと同じ形の中に、＋と−を横に並べる */
+.map-full .leaflet-control-zoom {
+  display: flex;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.map-full .leaflet-control-zoom a {
+  width: 44px;
+  height: 100%;
+  border: none;
+  font: 700 20px/42px var(--font-body);
+  text-indent: 0;
+}
+
+.map-full .leaflet-control-zoom a + a {
+  border-left: 1px solid var(--color-border);
+}
+
+.map-full .leaflet-control-zoom a:focus-visible {
+  outline-offset: -4px; /* 丸い枠からはみ出して切れないよう、内側に出す */
+}
+
+@container map (max-width: 680px) {
+  .map-full .leaflet-bottom.leaflet-left {
+    left: 12px;
+  }
+
+  .map-full .leaflet-bottom.leaflet-right {
+    --map-bottom: 78px; /* 26 ＋ ボタン1段 44 ＋ すき間 8 */
+    right: 12px;
+  }
+
+  .map-full .leaflet-bottom .leaflet-control-attribution {
+    right: -12px;
+  }
+
+  .map-accident-verb {
+    display: none;
+  }
+}
+
 /* 危険度の凡例（地図の左下。js/pages/index.js の addLegend） */
 .map-legend {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 44px;
+  height: 44px;
   padding: 0 16px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -412,7 +499,7 @@ body[data-page="map"] .main {
     left: auto;
     right: 16px;
     width: 320px;
-    max-height: calc(100dvh - 190px); /* 右下の拡大・縮小と「現在地」のボタンにかぶらない高さ */
+    max-height: calc(100dvh - 154px); /* 右下のボタンにかぶらない高さ（ボタンが1段上に来たときも） */
   }
 
   .map-list-head .app-logo {
@@ -421,19 +508,16 @@ body[data-page="map"] .main {
 }
 
 /* ---------- 警察庁の事故データ（js/pages/index.js の addAccidentToggle） ----------
-   凡例の上に切り替えボタンを置く。点を出しているあいだは、その上に出典を出す */
+   凡例の左に切り替えボタンを置く。点を出しているあいだは、その上に出典を出す */
 .map-accident {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  position: relative; /* 出典を、このボタンの上に浮かせるため */
 }
 
 .map-accident-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  height: 44px;
   padding: 0 16px;
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -449,8 +533,8 @@ body[data-page="map"] .main {
 /* 凡例と同じ丸いチェックボックス。オンは灰色（地図の点と同じ色）、オフは輪っかだけ */
 .map-accident-check {
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   margin: 0;
   border: 2px solid #6b7280;
   border-radius: 50%;
@@ -463,6 +547,9 @@ body[data-page="map"] .main {
 }
 
 .map-accident-note {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
   width: min(320px, calc(100vw - 24px));
   padding: 10px 14px;
   border: 1px solid var(--color-border);
@@ -489,6 +576,13 @@ body[data-page="map"] .main {
 .map-accident-popup-note {
   color: var(--color-text-sub);
   font-size: 11px;
+}
+
+/* 地図がせまいときは、1段上の「現在地」のさらに上に出典を出す */
+@container map (max-width: 680px) {
+  .map-accident-note {
+    bottom: calc(100% + 60px);
+  }
 }
 
 /* スマホ：出典を出しているあいだは、その高さのぶん一覧を短くする（PCは左下と右上で離れている） */
