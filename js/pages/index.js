@@ -410,8 +410,11 @@ function showAtVisibleCenter(latLng, zoom) {
   }
 }
 
-// 最初の画面は、見えている部分の真ん中に尼崎市を出す
-showAtVisibleCenter(AMAGASAKI_CENTER, DEFAULT_ZOOM);
+// 最初の画面は、見えている部分いっぱいに尼崎市の街なかを出す。
+// 見えている幅がせまいときは、同じだけ拡大すると市の一部しか入らないので、1段階小さくする
+const FIRST_CENTER = [34.7373, 135.4143];
+const visibleWidth = map.getSize().x - (isNarrowMap() ? 0 : LIST_SPACE);
+showAtVisibleCenter(FIRST_CENTER, visibleWidth < 600 ? DEFAULT_ZOOM : DEFAULT_ZOOM + 1);
 
 // --- 警察庁の事故データ（Issue #40、FR-14） ---
 // 尼崎市で2025年に起きた人身事故の場所を、小さい灰色の点で重ねる。最初は出さず、ボタンを押したときだけ出す。
