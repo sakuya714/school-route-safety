@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ログイン | まもるーと</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
@@ -12,6 +13,13 @@
   <main class="main">
     <!-- ログイン（要件定義書 9.1・FR-02）。動きは js/pages/login.js -->
     <section class="auth-page" aria-labelledby="login-title">
+      <!-- アプリの顔（ロゴ・名前・ひとこと）。はじめて開いた人にも何のアプリかわかるようにする -->
+      <div class="auth-brand">
+        <img src="images/logo.svg" alt="" class="auth-brand-logo">
+        <p class="auth-brand-name">まもるーと</p>
+        <p class="auth-brand-lead">通学路の「ヒヤッ」を、みんなで地図に。</p>
+      </div>
+
       <header class="auth-header">
         <h1 id="login-title">ログイン</h1>
         <p>投稿・いいね・マイページを使うにはログインしてください</p>

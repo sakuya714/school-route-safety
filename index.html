@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>マップ | まもるーと</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/pages/index.css">
   <link rel="stylesheet" href="css/pages/like.css">
@@ -16,6 +17,23 @@
   <main class="main">
     <!-- 地図（js/pages/index.js で表示する） -->
     <div id="map" class="map map-full"></div>
+
+    <!-- 危険地点の一覧（js/pages/index.js で中身を入れる）
+         PC：地図の左上に浮かぶパネル　スマホ：上に件数だけ出し、押すと一覧が開く -->
+    <section id="map-list" class="map-list" aria-labelledby="map-list-title">
+      <button type="button" id="map-list-toggle" class="map-list-head" aria-expanded="true" aria-controls="map-list-body">
+        <img src="images/logo.svg" alt="" class="app-logo">
+        <span class="map-list-heading">
+          <span id="map-list-title" class="map-list-title">危険地点</span>
+          <span id="map-list-summary" class="map-list-summary">読み込み中…</span>
+        </span>
+        <svg class="map-list-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div id="map-list-body" class="map-list-body">
+        <div id="map-list-counts" class="map-list-counts"></div>
+        <ul id="map-list-items" class="map-list-items"></ul>
+      </div>
+    </section>
 
     <!-- ピンを押すと出る、投稿の詳細カード（js/pages/index.js で中身を入れる） -->
     <aside id="post-panel" class="post-panel" hidden>

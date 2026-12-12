@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>新規登録 | まもるーと</title>
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <!-- テーマとサイドバーの状態を、画面を描く前に決める（チラつき防止） -->
   <script src="js/theme.js"></script>
@@ -12,6 +13,13 @@
   <main class="main">
     <!-- 新規登録（要件定義書 9.2・FR-01）。動きは js/pages/signup.js -->
     <section class="auth-page" aria-labelledby="signup-title">
+      <!-- アプリの顔（ロゴ・名前・ひとこと）。はじめて開いた人にも何のアプリかわかるようにする -->
+      <div class="auth-brand">
+        <img src="images/logo.svg" alt="" class="auth-brand-logo">
+        <p class="auth-brand-name">まもるーと</p>
+        <p class="auth-brand-lead">通学路の「ヒヤッ」を、みんなで地図に。</p>
+      </div>
+
       <header class="auth-header">
         <h1 id="signup-title">新規登録</h1>
         <p>通学路の危ない場所を、地域のみんなと共有しよう</p>

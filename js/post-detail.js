@@ -30,15 +30,16 @@ function createPostDetail(post, authorName) {
   const body = document.createElement("div");
   body.className = "post-detail-body";
 
-  // 危険度（色の丸＋「危険度：高」）
+  // 危険度（色の丸＋「危険度 高」の札）。カードの上の線と札の色も危険度の色にする
   const level = DANGER_LEVELS[post.danger_level];
   const danger = document.createElement("p");
   danger.className = "post-detail-level";
   if (level) {
+    article.style.setProperty("--level-color", level.color);
     const dot = document.createElement("span");
     dot.className = "post-detail-dot";
     dot.style.background = level.color;
-    danger.append(dot, `危険度：${level.label}`);
+    danger.append(dot, `危険度 ${level.label}`);
   }
 
   // ユーザーが書いた文字（タイトル・表示名・本文）は textContent で入れる。
@@ -49,7 +50,8 @@ function createPostDetail(post, authorName) {
 
   const meta = document.createElement("p");
   meta.className = "post-detail-meta";
-  meta.textContent = `${authorName || "投稿者不明"}・${formatDate(post.created_at)}`;
+  meta.textContent = `${authorName || "投稿者不明"}・${formatRelativeDate(post.created_at)}`;
+  meta.title = formatDate(post.created_at); // マウスを乗せると正確な日付が出る
 
   const text = document.createElement("p");
   text.className = "post-detail-text";
@@ -70,6 +72,22 @@ function formatDate(value) {
     return "";
   }
   return new Date(value).toLocaleDateString("ja-JP");
+}
+
+// 日時を「3日前」のような、いまからどれくらい前かの形にする。1か月より前は日付で出す
+//   例）formatRelativeDate("2026-12-08T10:00:00Z") → "3日前"
+function formatRelativeDate(value) {
+  if (!value) {
+    return "";
+  }
+  const minutes = Math.floor((Date.now() - new Date(value).getTime()) / 60000);
+  if (minutes < 1) return "たった今";
+  if (minutes < 60) return `${minutes}分前`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}時間前`;
+  const days = Math.floor(hours / 24);
+  if (days < 31) return `${days}日前`;
+  return formatDate(value);
 }
 
 // 投稿者の表示名を profiles テーブルから取る。取れなかったら null
