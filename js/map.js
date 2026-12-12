@@ -12,13 +12,64 @@
 const AMAGASAKI_CENTER = [34.7334, 135.4065];
 const DEFAULT_ZOOM = 13;
 
+// トラックパッドの指の動き・マウスのホイールで拡大縮小する。
+// Leaflet の標準は、軽くなでただけで2〜3段階変わる（指を離したあとに続く動きにも反応する）。
+// そこで、1回の動きでまず1段階だけ変え、次の段階へは続けて大きく動かしたときだけ進める
+const WHEEL_PAUSE = 200; // これだけ間があいたら、次の動きとして数え直す（ミリ秒）
+const WHEEL_INTERVAL = 300; // 続けて変えるときに、最低限あける時間（ミリ秒）
+const SCROLL_STEP = { first: 15, next: 600 }; // 2本指で上下・ホイール：1段階に必要な動きの量
+const PINCH_STEP = { first: 12, next: 70 }; // つまむ・広げる：届く値が小さいので別にする
+
+const StepWheelZoom = L.Handler.extend({
+  addHooks() {
+    L.DomEvent.on(this._map.getContainer(), "wheel", this._onWheel, this);
+  },
+
+  removeHooks() {
+    L.DomEvent.off(this._map.getContainer(), "wheel", this._onWheel, this);
+  },
+
+  _onWheel(event) {
+    L.DomEvent.stop(event); // ページのスクロールや、ブラウザの拡大をさせない
+    if (!event.deltaY) return;
+
+    const now = Date.now();
+    const direction = event.deltaY < 0 ? 1 : -1; // 1 なら拡大、-1 なら縮小
+    if (direction !== this._direction || now - this._lastEventAt > WHEEL_PAUSE) {
+      this._direction = direction;
+      this._amount = 0;
+      this._isFirst = true;
+    }
+    this._lastEventAt = now;
+    // 行の単位で届くブラウザもあるので、ピクセルにそろえる
+    this._amount += Math.abs(event.deltaY) * (event.deltaMode === 1 ? 20 : 1);
+
+    // つまむ動きは、ブラウザが ctrl キーつきのホイールとして知らせてくる
+    const step = event.ctrlKey ? PINCH_STEP : SCROLL_STEP;
+    if (this._amount < (this._isFirst ? step.first : step.next)) return;
+    if (now - (this._zoomedAt || 0) < WHEEL_INTERVAL) return;
+
+    this._amount = 0;
+    this._isFirst = false;
+    this._zoomedAt = now;
+    // カーソルのある場所を動かさずに拡大縮小する
+    this._map.setZoomAround(
+      this._map.mouseEventToContainerPoint(event),
+      this._map.getZoom() + direction
+    );
+  },
+});
+
 // 地図を出す。elementId は地図を入れる <div> の id。
 // 戻り値の map を addDangerPin などに渡して使う。
 function createMap(elementId, options = {}) {
-  const map = L.map(elementId).setView(
+  // 指・ホイールでの拡大縮小は、上の StepWheelZoom に入れ替える
+  const map = L.map(elementId, { scrollWheelZoom: false }).setView(
     options.center || AMAGASAKI_CENTER,
     options.zoom || DEFAULT_ZOOM
   );
+  map.scrollWheelZoom = new StepWheelZoom(map);
+  map.scrollWheelZoom.enable();
 
   // 地図の画像（OpenStreetMap）。登録・キーは不要。クレジット表示が利用の条件なので消さないこと
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
