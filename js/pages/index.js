@@ -4,11 +4,11 @@
 
 const map = createMap("map");
 
-// 右下の「現在地」ボタン（Issue #42）
-addLocateButton(map);
-
-// 拡大・縮小のボタンは右下へ（スマホでは、上に「みんなの投稿」の一覧を出すため）
+// 拡大・縮小のボタンは右下へ（上には「みんなの投稿」の一覧を出すため）
 map.zoomControl.setPosition("bottomright");
+
+// 「現在地」ボタン（Issue #42）。あとから足したものほど左に並ぶので、拡大・縮小の左に入る
+addLocateButton(map);
 
 // --- 投稿のピン（Issue #14） ---
 
@@ -78,14 +78,15 @@ function showPosts(posts) {
 
 const postPanel = document.getElementById("post-panel");
 const postPanelContent = document.getElementById("post-panel-content");
+const phoneWidth = window.matchMedia("(max-width: 767px)"); // スマホの幅かどうか（css と同じ境目）
 let selectedPin = null; // いま選んでいるピン（少し大きくして目立たせる）
 let panelOpenedAt = 0; // カードを開いた時刻（開いた直後に閉じてしまわないように使う）
 
-// 吹き出しが右の一覧（PC）や上の件数（スマホ）に隠れないよう、地図を動かすときにあける幅
+// 吹き出しが右の一覧（PC）や上の件数（スマホ）、下のボタンに隠れないよう、地図を動かすときにあける幅
 function getPopupPadding() {
-  return isPhone()
-    ? { autoPanPaddingTopLeft: [12, 76], autoPanPaddingBottomRight: [12, 12] }
-    : { autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [352, 16] };
+  return isNarrowMap()
+    ? { autoPanPaddingTopLeft: [12, 84], autoPanPaddingBottomRight: [12, 90] }
+    : { autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [LIST_SPACE, 90] };
 }
 
 // PC用の吹き出し。閉じる操作は下でまとめて見ているので、Leaflet の分は切っておく
@@ -98,8 +99,11 @@ const postPopup = L.popup({
   closeOnEscapeKey: false,
 });
 
-// 吹き出しが閉じたら（×ボタン・事故データの点を押したときも）、ピンと一覧の選択も外す
+// 吹き出しが閉じたら（×ボタン・事故データの点を押したときも）、ピンと一覧の選択も外す。
+// 画面幅が変わって、吹き出しから下のカードへ移すとき（isMovingPanel）は、選んだままにする
+let isMovingPanel = false;
 postPopup.on("remove", () => {
+  if (isMovingPanel) return;
   selectPin(null);
   showSelectedInList(null);
 });
@@ -120,24 +124,11 @@ async function openPostPanel(post, pin) {
   closePostPanel(); // 前の投稿を開いていたら閉じる
   selectPin(pin);
   showSelectedInList(post.id);
-  // スマホは画面がせまいので、カードを出すときは一覧をたたむ
-  if (isPhone()) {
-    setListOpen(false);
-  }
-
   // 中身を入れ替える
   await renderPostPanel(post, null, pin);
   if (selectedPin !== pin) return; // 読み込みのあいだに、別のピンが押された・閉じられた
   panelOpenedAt = Date.now();
-  if (isPhone()) {
-    postPanel.append(postPanelContent);
-    postPanel.hidden = false;
-    movePinIntoView(pin);
-  } else {
-    Object.assign(postPopup.options, getPopupPadding());
-    postPopup.options.maxHeight = map.getSize().y - 80; // 長い投稿は吹き出しの中でスクロールする
-    postPopup.setLatLng(pin.getLatLng()).setContent(postPanelContent).openOn(map);
-  }
+  showPostPanel(pin);
   postPanelContent.scrollTop = 0;
 
   // 投稿者の表示名は profiles テーブルから取る（取れなくてもカードは出す）
@@ -146,6 +137,58 @@ async function openPostPanel(post, pin) {
     await renderPostPanel(post, authorName, pin);
     if (postPopup.isOpen()) postPopup.update(); // 高さが変わっても、ピンの上にそろえる
   }
+}
+
+// 用意した中身を、いまの画面幅に合う形（PCは吹き出し、スマホは下のカード）で出す
+function showPostPanel(pin) {
+  // 地図がせまいときは、カードと重ならないよう一覧をたたむ
+  if (isNarrowMap()) {
+    setListOpen(false);
+  }
+
+  if (isPhone()) {
+    isMovingPanel = true;
+    postPopup.remove();
+    isMovingPanel = false;
+    postPanel.append(postPanelContent);
+    postPanel.hidden = false;
+    movePinIntoView(pin);
+  } else {
+    postPanel.hidden = true;
+    fitPopupToMap();
+    postPopup.setLatLng(pin.getLatLng()).setContent(postPanelContent).openOn(map);
+  }
+}
+
+// 吹き出しの高さの上限と、まわりにあける幅を、いまの地図の大きさに合わせる
+function fitPopupToMap() {
+  Object.assign(postPopup.options, getPopupPadding());
+  postPopup.options.maxHeight = Math.max(map.getSize().y - 190, 160); // 長い投稿は中でスクロールする
+}
+
+// カードを開いたまま画面幅が変わって、スマホ⇄PCが切り替わったら、その幅に合う形で出し直す
+phoneWidth.addEventListener("change", () => {
+  setListOpen(!isPhone());
+  if (isPostPanelOpen()) {
+    map.invalidateSize({ animate: false });
+    showPostPanel(selectedPin);
+  }
+});
+
+// PCで地図の大きさが変わったら、吹き出しが一覧やボタンに隠れない位置へ動かす（変わり終わってから1回だけ）
+let resizeTimer = null;
+map.on("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!postPopup.isOpen()) return;
+    if (isNarrowMap()) setListOpen(false);
+    fitPopupToMap();
+    postPopup.update();
+  }, 200);
+});
+
+function isPostPanelOpen() {
+  return !postPanel.hidden || postPopup.isOpen();
 }
 
 function closePostPanel() {
@@ -254,8 +297,15 @@ const mapList = document.getElementById("map-list");
 const listToggle = document.getElementById("map-list-toggle");
 const listItems = document.getElementById("map-list-items");
 
+const LIST_SPACE = 352; // PCで一覧が右に占める幅（一覧 320px ＋ 両側のすき間 16px ずつ）
+
 function isPhone() {
-  return window.matchMedia("(max-width: 767px)").matches;
+  return phoneWidth.matches;
+}
+
+// 一覧と吹き出しを横に並べられないくらい、地図がせまいか（スマホと、PCで窓を細くしたとき）
+function isNarrowMap() {
+  return map.getSize().x < 720;
 }
 
 function renderList() {
@@ -322,7 +372,7 @@ function renderList() {
       const pin = pinsByPostId[post.id];
       if (!pin) return;
       // 遠くの投稿でも見えるよう、ある程度まで拡大してから開く
-      map.setView(pin.getLatLng(), Math.max(map.getZoom(), 15), { animate: false });
+      showAtVisibleCenter(pin.getLatLng(), Math.max(map.getZoom(), 15));
       openPostPanel(post, pin);
     });
 
@@ -352,6 +402,17 @@ listToggle.addEventListener("click", () => {
 // スマホは最初はたたんでおく（地図を広く見せる）
 setListOpen(!isPhone());
 
+// その場所が、一覧に隠れていない部分の真ん中に来るように地図を動かす（PCは一覧の幅の半分だけずらす）
+function showAtVisibleCenter(latLng, zoom) {
+  map.setView(latLng, zoom, { animate: false });
+  if (!isNarrowMap()) {
+    map.panBy([LIST_SPACE / 2, 0], { animate: false });
+  }
+}
+
+// 最初の画面は、見えている部分の真ん中に尼崎市を出す
+showAtVisibleCenter(AMAGASAKI_CENTER, DEFAULT_ZOOM);
+
 // --- 警察庁の事故データ（Issue #40、FR-14） ---
 // 尼崎市で2025年に起きた人身事故の場所を、小さい灰色の点で重ねる。最初は出さず、ボタンを押したときだけ出す。
 // データは data/accidents-amagasaki-2025.json（作り方と使うときの決まりは README「事故データ」）。
@@ -379,7 +440,7 @@ function addAccidentToggle() {
       const checkbox = L.DomUtil.create("input", "map-accident-check", label);
       checkbox.type = "checkbox";
       const name = L.DomUtil.create("span", "", label);
-      name.textContent = "事故データを表示";
+      name.innerHTML = '事故データ<span class="map-accident-verb">を表示</span>'; // せまい画面では「を表示」を省く
 
       checkbox.addEventListener("change", async () => {
         if (!checkbox.checked) {

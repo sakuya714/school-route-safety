@@ -1,5 +1,8 @@
-/* 通報ボタンと理由選択（Issue #32）。 */
-.report-button,
+/* 通報ボタンと理由選択（Issue #32）。ボタンの形と大きさは css/style.css の .post-detail-actions でそろえる */
+.report-button {
+  cursor: pointer;
+}
+
 .report-cancel,
 .report-submit {
   min-height: 36px;
