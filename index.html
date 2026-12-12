@@ -18,13 +18,13 @@
     <!-- 地図（js/pages/index.js で表示する） -->
     <div id="map" class="map map-full"></div>
 
-    <!-- 危険地点の一覧（js/pages/index.js で中身を入れる）
-         PC：地図の左上に浮かぶパネル　スマホ：上に件数だけ出し、押すと一覧が開く -->
+    <!-- みんなの投稿の一覧（js/pages/index.js で中身を入れる）
+         PC：地図の右上に浮かぶパネル　スマホ：上に件数だけ出し、押すと一覧が開く -->
     <section id="map-list" class="map-list" aria-labelledby="map-list-title">
       <button type="button" id="map-list-toggle" class="map-list-head" aria-expanded="true" aria-controls="map-list-body">
         <img src="images/logo.svg" alt="" class="app-logo">
         <span class="map-list-heading">
-          <span id="map-list-title" class="map-list-title">危険地点</span>
+          <span id="map-list-title" class="map-list-title">みんなの投稿</span>
           <span id="map-list-summary" class="map-list-summary">読み込み中…</span>
         </span>
         <svg class="map-list-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -35,7 +35,7 @@
       </div>
     </section>
 
-    <!-- ピンを押すと出る、投稿の詳細カード（js/pages/index.js で中身を入れる） -->
+    <!-- スマホでピンを押すと下から出る、投稿の詳細カード（js/pages/index.js で中身を入れる。PCでは同じ中身をピンの上の吹き出しに出す） -->
     <aside id="post-panel" class="post-panel" hidden>
       <button type="button" id="post-panel-close" class="post-panel-close" aria-label="閉じる">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>

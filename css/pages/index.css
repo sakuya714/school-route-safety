@@ -13,7 +13,7 @@ body[data-page="map"] .main {
 
 @media (min-width: 768px) {
   body[data-page="map"] .main {
-    position: relative; /* 一覧パネル（.map-list）を地図の左上に置くため */
+    position: relative; /* 一覧パネル（.map-list）を地図の右上に置くため */
     padding: 0;
   }
 
@@ -76,8 +76,8 @@ body[data-page="map"] .main {
 }
 
 /* ---------- 投稿の詳細カード（js/pages/index.js の openPostPanel） ----------
-   スマホ：下部ナビの上に、下から出てくるカード
-   PC　　：地図の右に浮かぶカード（上下左右すべて角を丸める） */
+   スマホ：下部ナビの上に、下から出てくるカード（.post-panel）
+   PC　　：ピンの上にふわっと出る吹き出し（.post-popup。このすぐ下） */
 .post-panel {
   position: fixed;
   left: 12px;
@@ -139,30 +139,48 @@ body[data-page="map"] .main {
   }
 }
 
-@media (min-width: 768px) {
-  .post-panel {
-    top: 16px;
-    left: auto;
-    right: 16px;
-    bottom: auto;
-    width: 380px;
-    max-height: calc(100dvh - 32px);
-    animation-name: panel-in;
-  }
+/* PC：ピンの上に出る吹き出し。中身はスマホのカードと同じ */
+.post-popup .leaflet-popup-content-wrapper {
+  padding: 0;
+  overflow: hidden; /* 写真や危険度の線が、角の丸みからはみ出さないようにする */
+  border-radius: 20px;
+}
 
-  /* PCのカードは幅があるので、写真を元の比率（16:10）で出す */
-  .post-panel .post-detail-image {
-    aspect-ratio: 16 / 10;
-    height: auto;
-  }
+.post-popup .leaflet-popup-content {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
 
-  /* 右から「ポン」と出てくる動き */
-  @keyframes panel-in {
-    from {
-      opacity: 0;
-      transform: translateX(24px) scale(0.98);
-    }
-  }
+/* Leaflet が吹き出しの中の p に付ける余白を、投稿の詳細の余白（css/style.css）に戻す */
+.post-popup .leaflet-popup-content .post-detail-level,
+.post-popup .leaflet-popup-content .post-detail-text {
+  margin: 0;
+}
+
+.post-popup .leaflet-popup-content .post-detail-meta {
+  margin: 0 0 14px;
+}
+
+/* 閉じるボタン。写真の上に重なっても見えるよう、丸い背景を付ける */
+.post-popup a.leaflet-popup-close-button {
+  top: 12px;
+  right: 10px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  font-size: 20px;
+  line-height: 30px;
+}
+
+/* 投稿も事故データも、下から少し浮き上がって出てくる（動きは css/style.css の fade-up） */
+.map .leaflet-popup-content-wrapper,
+.map .leaflet-popup-tip-container {
+  animation: fade-up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* ---------- 危険度「高」のピンの波紋（js/pages/index.js の showPosts） ---------- */
@@ -184,9 +202,9 @@ body[data-page="map"] .main {
   }
 }
 
-/* ---------- 危険地点の一覧（js/pages/index.js の renderList） ----------
+/* ---------- 「みんなの投稿」の一覧（js/pages/index.js の renderList） ----------
    スマホ：上部バーの下に件数だけ出し、押すと一覧が開く
-   PC　　：地図の左上に浮かぶパネル */
+   PC　　：地図の右上に浮かぶパネル */
 .map-list {
   position: fixed;
   top: calc(var(--topbar-height) + 10px);
@@ -204,7 +222,7 @@ body[data-page="map"] .main {
   animation: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* 見出し（ロゴ・「危険地点 10件」・開け閉めの矢印）。押すと一覧を開け閉めする */
+/* 見出し（ロゴ・「みんなの投稿 10件」・開け閉めの矢印）。押すと一覧を開け閉めする */
 .map-list-head {
   display: flex;
   align-items: center;
@@ -389,12 +407,12 @@ body[data-page="map"] .main {
 
 @media (min-width: 768px) {
   .map-list {
-    position: absolute; /* 地図（.main）の中の左上に浮かべる */
+    position: absolute; /* 地図（.main）の中の右上に浮かべる */
     top: 16px;
-    left: 16px;
-    right: auto;
+    left: auto;
+    right: 16px;
     width: 320px;
-    max-height: calc(100dvh - 160px); /* 左下の「事故データを表示」と凡例にかぶらない高さ */
+    max-height: calc(100dvh - 190px); /* 右下の拡大・縮小と「現在地」のボタンにかぶらない高さ */
   }
 
   .map-list-head .app-logo {
@@ -473,13 +491,9 @@ body[data-page="map"] .main {
   font-size: 11px;
 }
 
-/* 出典を出しているあいだは、その高さのぶん一覧を短くする */
-.map-list.is-short {
-  max-height: calc(100dvh - var(--topbar-height) - var(--bottom-nav-height) - 320px);
-}
-
-@media (min-width: 768px) {
+/* スマホ：出典を出しているあいだは、その高さのぶん一覧を短くする（PCは左下と右上で離れている） */
+@media (max-width: 767px) {
   .map-list.is-short {
-    max-height: calc(100dvh - 350px);
+    max-height: calc(100dvh - var(--topbar-height) - var(--bottom-nav-height) - 320px);
   }
 }

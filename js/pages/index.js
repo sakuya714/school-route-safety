@@ -7,7 +7,7 @@ const map = createMap("map");
 // 右下の「現在地」ボタン（Issue #42）
 addLocateButton(map);
 
-// 拡大・縮小のボタンは右下へ（左上には危険地点の一覧を出すため）
+// 拡大・縮小のボタンは右下へ（スマホでは、上に「みんなの投稿」の一覧を出すため）
 map.zoomControl.setPosition("bottomright");
 
 // --- 投稿のピン（Issue #14） ---
@@ -73,12 +73,36 @@ function showPosts(posts) {
 }
 
 // --- 投稿の詳細カード（Issue #16） ---
-// PCは地図の右に浮かぶカード、スマホは下から出るカード（形は css/pages/index.css で切り替える）
+// PCはピンの上にふわっと出る吹き出し（事故データの点と同じ出方）、スマホは下から出るカード
+// 中身（#post-panel-content）は同じもので、入れる先だけを変える
 
 const postPanel = document.getElementById("post-panel");
 const postPanelContent = document.getElementById("post-panel-content");
 let selectedPin = null; // いま選んでいるピン（少し大きくして目立たせる）
 let panelOpenedAt = 0; // カードを開いた時刻（開いた直後に閉じてしまわないように使う）
+
+// 吹き出しが右の一覧（PC）や上の件数（スマホ）に隠れないよう、地図を動かすときにあける幅
+function getPopupPadding() {
+  return isPhone()
+    ? { autoPanPaddingTopLeft: [12, 76], autoPanPaddingBottomRight: [12, 12] }
+    : { autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [352, 16] };
+}
+
+// PC用の吹き出し。閉じる操作は下でまとめて見ているので、Leaflet の分は切っておく
+const postPopup = L.popup({
+  className: "post-popup",
+  minWidth: 320,
+  maxWidth: 320,
+  offset: [0, -6],
+  closeOnClick: false,
+  closeOnEscapeKey: false,
+});
+
+// 吹き出しが閉じたら（×ボタン・事故データの点を押したときも）、ピンと一覧の選択も外す
+postPopup.on("remove", () => {
+  selectPin(null);
+  showSelectedInList(null);
+});
 
 // カードの中身を作る（表示は js/post-detail.js の共通部品）。
 // いいねボタン（js/like.js、Issue #30）と通報ボタン（js/report.js、Issue #32）を .post-detail-actions に入れる
@@ -93,6 +117,7 @@ async function renderPostPanel(post, authorName, pin) {
 }
 
 async function openPostPanel(post, pin) {
+  closePostPanel(); // 前の投稿を開いていたら閉じる
   selectPin(pin);
   showSelectedInList(post.id);
   // スマホは画面がせまいので、カードを出すときは一覧をたたむ
@@ -102,20 +127,30 @@ async function openPostPanel(post, pin) {
 
   // 中身を入れ替える
   await renderPostPanel(post, null, pin);
-  postPanel.hidden = false;
+  if (selectedPin !== pin) return; // 読み込みのあいだに、別のピンが押された・閉じられた
   panelOpenedAt = Date.now();
+  if (isPhone()) {
+    postPanel.append(postPanelContent);
+    postPanel.hidden = false;
+    movePinIntoView(pin);
+  } else {
+    Object.assign(postPopup.options, getPopupPadding());
+    postPopup.options.maxHeight = map.getSize().y - 80; // 長い投稿は吹き出しの中でスクロールする
+    postPopup.setLatLng(pin.getLatLng()).setContent(postPanelContent).openOn(map);
+  }
   postPanelContent.scrollTop = 0;
-  movePinIntoView(pin);
 
   // 投稿者の表示名は profiles テーブルから取る（取れなくてもカードは出す）
   const authorName = await loadAuthorName(post.user_id);
   if (authorName && selectedPin === pin) {
     await renderPostPanel(post, authorName, pin);
+    if (postPopup.isOpen()) postPopup.update(); // 高さが変わっても、ピンの上にそろえる
   }
 }
 
 function closePostPanel() {
   postPanel.hidden = true;
+  postPopup.remove();
   selectPin(null);
   showSelectedInList(null);
 }
@@ -132,13 +167,10 @@ function selectPin(pin) {
   }
 }
 
-// カードに隠れないよう、ピンが見える位置まで地図を動かす
-// （PCはカードの左側のまんなか、スマホは上のほう）
+// スマホ：下から出るカードに隠れないよう、ピンが画面の上のほうに来るまで地図を動かす
 function movePinIntoView(pin) {
   const size = map.getSize();
-  const target = isPhone()
-    ? L.point(size.x / 2, size.y * 0.25)
-    : L.point((size.x - postPanel.offsetWidth) / 2, size.y / 2);
+  const target = L.point(size.x / 2, size.y * 0.25);
   const now = map.latLngToContainerPoint(pin.getLatLng());
   map.panBy(now.subtract(target));
 }
@@ -212,7 +244,7 @@ function toggleDangerLevel(level, show) {
   renderList();
 }
 
-// --- 危険地点の一覧（地図の左上。スマホは上） ---
+// --- 「みんなの投稿」の一覧（地図の右上。スマホは上） ---
 // 件数（全部で何件・高中低それぞれ何件）と、新しい順の投稿を並べる。
 // 押すとその場所へ地図が動いて、ピンを押したときと同じカードが出る
 
@@ -365,7 +397,7 @@ function addAccidentToggle() {
           return;
         }
         note.hidden = false;
-        mapList.classList.add("is-short"); // 出典が一覧の後ろに隠れないよう、一覧を短くする
+        mapList.classList.add("is-short"); // スマホで出典が一覧の後ろに隠れないよう、一覧を短くする
         accidentLayer.addTo(map);
       });
 
@@ -399,7 +431,8 @@ async function loadAccidents(note) {
       }).bindPopup(
         `<b>${accident.result}事故（${accident.type}）</b><br>` +
           `${data.year}年${accident.month}月 ${accident.hour}時台<br>` +
-          '<span class="map-accident-popup-note">警察庁のデータを加工。利用者の投稿ではありません</span>'
+          '<span class="map-accident-popup-note">警察庁のデータを加工。利用者の投稿ではありません</span>',
+        getPopupPadding()
       )
     );
 
