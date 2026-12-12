@@ -66,9 +66,7 @@ function paintPin() {
   if (!selectedPin) {
     return;
   }
-  // 危険度がまだ選ばれていないときは灰色（選ぶと色が付く）
-  const level = DANGER_LEVELS[form.elements["danger-level"].value];
-  selectedPin.setStyle({ fillColor: level ? level.color : "#9AA3AD" });
+  selectedPin.setStyle({ fillColor: getPinColor(form.elements["danger-level"].value) });
 }
 
 // 危険度を選び直したら、ピンの色も変える
