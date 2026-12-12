@@ -3,7 +3,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
   max-width: 640px;
+  margin: 0 auto; /* 画面が広いときも、左に寄らないようにする */
 }
 
 .mypage-profile {
@@ -212,7 +214,8 @@
 @media (min-width: 1024px) {
   .mypage-layout {
     display: grid;
-    grid-template-columns: minmax(0, 640px) minmax(0, 560px);
+    grid-template-columns: repeat(2, minmax(0, 640px)); /* 左右を同じ幅にする */
+    justify-content: center; /* 余った幅は左右に同じだけあける */
     gap: 24px;
     align-items: start;
   }
