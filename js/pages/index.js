@@ -443,7 +443,7 @@ function addAccidentToggle() {
       const checkbox = L.DomUtil.create("input", "map-accident-check", label);
       checkbox.type = "checkbox";
       const name = L.DomUtil.create("span", "", label);
-      name.textContent = "事故データを表示";
+      name.innerHTML = '事故データ<span class="map-accident-more">を表示</span>'; // スマホでは「を表示」を隠す（css/pages/index.css）
 
       checkbox.addEventListener("change", async () => {
         if (!checkbox.checked) {
