@@ -320,5 +320,103 @@ listToggle.addEventListener("click", () => {
 // スマホは最初はたたんでおく（地図を広く見せる）
 setListOpen(!isPhone());
 
+// --- 警察庁の事故データ（Issue #40、FR-14） ---
+// 尼崎市で2025年に起きた人身事故の場所を、小さい灰色の点で重ねる。最初は出さず、ボタンを押したときだけ出す。
+// データは data/accidents-amagasaki-2025.json（作り方と使うときの決まりは README「事故データ」）。
+// 利用の条件なので、点を出しているあいだは出典と「加工して作成」を必ず一緒に出す。消さないこと
+
+const ACCIDENT_FILE = "data/accidents-amagasaki-2025.json";
+
+// 投稿のピンより下に描く（ピンが隠れたり、押せなくなったりしないようにする）
+map.createPane("accidents").style.zIndex = 350;
+const accidentRenderer = L.canvas({ pane: "accidents", tolerance: 4 }); // 点が多いので、まとめて描ける canvas を使う
+let accidentLayer = null; // 読み込んだ点（2回目からは読み直さない）
+
+function addAccidentToggle() {
+  const AccidentControl = L.Control.extend({
+    options: { position: "bottomleft" },
+
+    onAdd() {
+      const box = L.DomUtil.create("div", "map-accident");
+
+      // 出典（点を出しているあいだだけ見せる）
+      const note = L.DomUtil.create("div", "map-accident-note", box);
+      note.hidden = true;
+
+      const label = L.DomUtil.create("label", "map-accident-toggle", box);
+      const checkbox = L.DomUtil.create("input", "map-accident-check", label);
+      checkbox.type = "checkbox";
+      const name = L.DomUtil.create("span", "", label);
+      name.textContent = "事故データを表示";
+
+      checkbox.addEventListener("change", async () => {
+        if (!checkbox.checked) {
+          accidentLayer.remove();
+          note.hidden = true;
+          mapList.classList.remove("is-short");
+          return;
+        }
+        checkbox.disabled = true; // 読み込みが終わるまで押せないようにする
+        const loaded = accidentLayer || (await loadAccidents(note));
+        checkbox.disabled = false;
+        if (!loaded) {
+          checkbox.checked = false;
+          showMapMessage(map, "事故データを読み込めませんでした。時間をおいて、もう一度お試しください。");
+          return;
+        }
+        note.hidden = false;
+        mapList.classList.add("is-short"); // 出典が一覧の後ろに隠れないよう、一覧を短くする
+        accidentLayer.addTo(map);
+      });
+
+      L.DomEvent.disableClickPropagation(box);
+      return box;
+    },
+  });
+
+  map.addControl(new AccidentControl());
+}
+
+// 事故データを読み込んで、点と出典を用意する。読み込めたら true
+async function loadAccidents(note) {
+  try {
+    const response = await fetch(ACCIDENT_FILE);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+
+    const points = data.accidents.map((accident) =>
+      L.circleMarker([accident.lat, accident.lng], {
+        renderer: accidentRenderer,
+        pane: "accidents",
+        radius: 4,
+        color: "#ffffff",
+        weight: 1,
+        fillColor: "#6b7280", // 灰色（危険度の赤・黄・緑、現在地の水色とまぎれない色）
+        fillOpacity: 0.85,
+        bubblingMouseEvents: false,
+      }).bindPopup(
+        `<b>${accident.result}事故（${accident.type}）</b><br>` +
+          `${data.year}年${accident.month}月 ${accident.hour}時台<br>` +
+          '<span class="map-accident-popup-note">警察庁のデータを加工。利用者の投稿ではありません</span>'
+      )
+    );
+
+    note.innerHTML = `
+      <p><b>${data.year}年に尼崎市で起きた人身事故 ${points.length.toLocaleString()}件</b><br>
+      物損事故は入っていません。公開時点のデータです。</p>
+      <p>出典：<a href="${data.sourceUrl}" target="_blank" rel="noopener">警察庁ウェブサイト「${data.source}」</a>、<a href="${data.licenseUrl}" target="_blank" rel="noopener">PDL1.0</a>（${data.accessed.replaceAll("-", "/")}に利用）<br>
+      「${data.source}」（警察庁）を加工して、${data.processedBy}が作成</p>`;
+
+    accidentLayer = L.layerGroup(points);
+    return true;
+  } catch (error) {
+    console.error("事故データの読み込みに失敗しました", error);
+    return false;
+  }
+}
+
 addLegend();
+addAccidentToggle();
 loadPosts();
