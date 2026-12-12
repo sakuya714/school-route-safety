@@ -26,7 +26,7 @@ body[data-page="map"] .main {
    左：事故データ・危険度　右：現在地・拡大と縮小
    どれも高さ 44px で、下の端をそろえて1列に並べる。
    地図がせまくなったら、拡大・縮小だけを「現在地」の上に移す。
-   スマホの幅では「現在地」も入らないので、右の2つを1段上に並べる */
+   スマホの幅では「事故データを表示」も「危険度」の上に移し、左右とも2段にする */
 .map-full {
   container: map / inline-size; /* 画面ではなく、地図の幅で並べ方を決める（サイドバーを広げると地図はせまくなる） */
 }
@@ -107,9 +107,9 @@ body[data-page="map"] .main {
 }
 
 @container map (max-width: 519px) {
-  .map-full .leaflet-bottom.leaflet-right {
-    --map-bottom: 78px; /* 26 ＋ ボタン1段 44 ＋ すき間 8 */
-    flex-direction: row;
+  .map-full .leaflet-bottom.leaflet-left {
+    flex-direction: column; /* 事故データを「危険度」の上に置く */
+    align-items: flex-start;
   }
 }
 
@@ -582,32 +582,11 @@ body[data-page="map"] .main {
   font-size: 11px;
 }
 
-/* 地図がせまいときは、1段上の「現在地」のさらに上に出典を出す */
-@container map (max-width: 519px) {
-  .map-accident-note {
-    bottom: calc(100% + 60px);
-  }
-}
-
-/* 小さいスマホ：事故データと危険度が横に並びきるよう、すき間を詰める。さらに小さいときは「危険度」の文字を省く */
-@container map (max-width: 399px) {
-  .map-accident-toggle,
+/* 小さいスマホ：危険度と現在地が横に並びきるよう、すき間を詰める */
+@container map (max-width: 349px) {
   .map-legend {
     gap: 8px;
     padding: 0 10px;
-  }
-}
-
-@container map (max-width: 374px) {
-  .map-accident-toggle,
-  .map-legend {
-    font-size: 12px;
-  }
-}
-
-@container map (max-width: 340px) {
-  .map-legend-title {
-    display: none;
   }
 }
 
