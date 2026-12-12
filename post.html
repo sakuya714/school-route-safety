@@ -16,6 +16,11 @@
 <body>
   <main class="main">
     <div class="post-page">
+      <!-- 戻るボタン（行き先は js/pages/post.js が決める） -->
+      <a id="back-link" class="back-link" href="mypage.html" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        <span id="back-link-text">マイページに戻る</span>
+      </a>
       <header class="post-page-header">
         <p class="post-page-eyebrow">通学路の危険情報</p>
         <h1>投稿詳細</h1>
@@ -23,7 +28,7 @@
       <p id="post-status" class="post-status" role="status" aria-live="polite">投稿を読み込んでいます…</p>
       <div id="post-detail" class="post-detail-card" aria-live="polite"></div>
 
-      <!-- 投稿の場所を示す小さい地図（要件定義書 9.5「地図・位置」、Issue #23。js/pages/post.js が出す） -->
+      <!-- 投稿の場所を示す小さい地図（要件定義書 9.5「地図・位置」、Issue #23。js/post-view.js が出す） -->
       <section id="post-location" class="post-location" aria-labelledby="post-location-title" hidden>
         <h2 id="post-location-title" class="post-location-title">場所</h2>
         <div id="post-map" class="map post-map"></div>
@@ -44,6 +49,7 @@
   <script src="js/like.js"></script>
   <script src="js/report.js"></script>
   <script src="js/post-image.js"></script>
+  <script src="js/post-view.js"></script>
   <script src="js/pages/post.js"></script>
 </body>
 </html>

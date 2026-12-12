@@ -4,6 +4,10 @@
   margin: 0 auto;
 }
 
+.post-page .back-link {
+  margin-bottom: 14px;
+}
+
 .post-page-header {
   margin-bottom: 20px;
 }
@@ -42,28 +46,28 @@
   display: none;
 }
 
-/* 自分の投稿だけに出す「投稿を編集」リンク（#33）と「削除」ボタン（#34） */
-/* 形と大きさは css/style.css の .post-detail-actions でそろえる */
-.post-edit-link {
+/* 自分の投稿だけに出す「編集」リンク（#33）と「削除」ボタン（#34）。
+   形と大きさは css/style.css の .post-detail-actions でそろえる */
+.post-owner-actions .post-edit-link {
   color: var(--color-primary-text);
 }
 
-.post-edit-link:hover {
+.post-owner-actions .post-edit-link:hover {
   background: var(--color-hover);
 }
 
-.post-delete-button {
+.post-owner-actions .post-delete-button {
   border-color: var(--color-danger-high);
   color: var(--color-danger-high);
   cursor: pointer;
 }
 
-.post-delete-button:hover {
+.post-owner-actions .post-delete-button:hover {
   background: var(--color-danger-high);
   color: #ffffff;
 }
 
-.post-delete-button:disabled {
+.post-owner-actions .post-delete-button:disabled {
   opacity: 0.65;
   cursor: wait;
 }

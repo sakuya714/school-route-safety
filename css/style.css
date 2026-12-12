@@ -116,6 +116,27 @@ a {
   flex: none;
 }
 
+/* 戻るボタン（設定・投稿詳細・投稿編集の左上） */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  height: 40px;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  background: var(--color-hover);
+}
+
 /* ログインボタン（未ログイン時だけ表示） */
 .login-button {
   padding: 6px 14px;
@@ -573,7 +594,8 @@ a {
 }
 
 /* 札もボタンも、形・高さ・文字の大きさをここでそろえる（色だけ、それぞれのCSSで変える） */
-.post-detail-actions > * {
+.post-detail-actions > :not(.post-owner-actions),
+.post-owner-actions > * {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -589,6 +611,12 @@ a {
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* 自分の投稿に出す「編集」「削除」のまとまり */
+.post-owner-actions {
+  display: flex;
+  gap: 6px;
 }
 
 /* 危険度の札（危険度の色をうすく敷く） */

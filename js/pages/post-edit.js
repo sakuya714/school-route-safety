@@ -119,7 +119,6 @@ async function loadPost() {
       imageGroup.hidden = false;
       imageLabel.textContent = "別の画像を選択（差し替える）";
     }
-    document.getElementById("back-to-post").href = `post.html?id=${encodeURIComponent(post.id)}`;
     form.hidden = false;
     status.hidden = true;
   } catch (error) {
@@ -241,4 +240,8 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+// 左上の戻るボタン（投稿を読み込めなかったときも使えるよう、先に行き先を入れておく）
+if (postId) {
+  document.getElementById("back-to-post").href = `post.html?id=${encodeURIComponent(postId)}`;
+}
 loadPost();
