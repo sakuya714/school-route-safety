@@ -360,7 +360,7 @@ emailForm.addEventListener("submit", async (event) => {
       return;
     }
     newEmailInput.value = "";
-    showStatus(emailStatus, `${email} に確認メールを送りました。メールのリンクを押すと、メールアドレスが切り替わります。`);
+    showStatus(emailStatus, `確認メールを送りました。${email} と、いまのメールアドレスの両方を見て、届いたメールのリンクを全部押すと切り替わります。`);
   } catch (error) {
     console.error("メールアドレスの変更に失敗しました", error);
     showStatus(emailStatus, "通信できませんでした。インターネットの接続を確かめて、もう一度お試しください。", true);

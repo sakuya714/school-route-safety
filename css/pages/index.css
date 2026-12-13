@@ -106,10 +106,29 @@ body[data-page="map"] .main {
   }
 }
 
+/* 地図がせまいとき：クレジットが1行に入らないので、事故データの出典と地図のクレジットを2段に分ける */
+@container map (max-width: 767px) {
+  .map-full .leaflet-bottom {
+    --map-bottom: 42px;
+  }
+
+  .map-full .leaflet-bottom .leaflet-control-attribution {
+    text-align: right;
+  }
+
+  .map-accident-credit {
+    display: block;
+  }
+
+  .map-accident-credit + span {
+    display: none; /* 2つのあいだの「|」 */
+  }
+}
+
 /* スマホ（下部ナビが出る幅）：左右とも2段にする */
 @media (max-width: 767px) {
   .map-full .leaflet-bottom {
-    --map-bottom: 38px;
+    --map-bottom: 54px;
   }
 
   /* 下部ナビの「＋」が上にはみ出しているので、クレジットをその上に出す */
@@ -523,7 +542,7 @@ body[data-page="map"] .main {
     left: auto;
     right: 16px;
     width: 320px;
-    max-height: calc(100dvh - 154px); /* 右下のボタンにかぶらない高さ（ボタンが1段上に来たときも） */
+    max-height: calc(100dvh - 170px); /* 右下のボタンにかぶらない高さ（ボタンが1段上に来たときも） */
   }
 
   .map-list-head .app-logo {
@@ -532,10 +551,7 @@ body[data-page="map"] .main {
 }
 
 /* ---------- 警察庁の事故データ（js/pages/index.js の addAccidentToggle） ----------
-   凡例の左に切り替えボタンを置く。点を出しているあいだは、その上に出典を出す */
-.map-accident {
-  position: relative; /* 出典を、このボタンの上に浮かせるため */
-}
+   凡例の左に切り替えボタンを置く。出典は、地図の右下のクレジットに出す */
 
 .map-accident-toggle {
   display: flex;
@@ -570,33 +586,6 @@ body[data-page="map"] .main {
   background: var(--color-accident);
 }
 
-.map-accident-note {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 8px);
-  width: min(320px, calc(100vw - 24px));
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.map-accident-note p {
-  margin: 0;
-}
-
-.map-accident-note p + p {
-  margin-top: 6px;
-}
-
-.map-accident-note a {
-  color: var(--color-primary-text);
-}
-
 .map-accident-popup-note {
   color: var(--color-text-sub);
   font-size: 11px;
@@ -610,9 +599,14 @@ body[data-page="map"] .main {
   }
 }
 
-/* スマホ：出典を出しているあいだは、その高さのぶん一覧を短くする（PCは左下と右上で離れている） */
-@media (max-width: 767px) {
-  .map-list.is-short {
-    max-height: calc(100dvh - var(--topbar-height) - var(--bottom-nav-height) - 320px);
+/* とても小さいスマホ：事故データの出典が折り返すので、ボタンを1行分上げる */
+@media (max-width: 359px) {
+  .map-full .leaflet-bottom {
+    --map-bottom: 70px;
+  }
+
+  .map-full .leaflet-bottom .leaflet-control-attribution {
+    width: 100vw;
+    white-space: normal;
   }
 }

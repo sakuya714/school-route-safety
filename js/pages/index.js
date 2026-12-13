@@ -417,9 +417,9 @@ const visibleWidth = map.getSize().x - (isNarrowMap() ? 0 : LIST_SPACE);
 showAtVisibleCenter(FIRST_CENTER, visibleWidth < 600 ? DEFAULT_ZOOM : DEFAULT_ZOOM + 1);
 
 // --- 警察庁の事故データ（Issue #40、FR-14） ---
-// 尼崎市で2025年に起きた人身事故の場所を、小さい紫の点で重ねる。最初は出さず、ボタンを押したときだけ出す。
+// 尼崎市で2025年に起きた人身事故の場所を、小さい紫の点で重ねる。最初から出しておき、ボタンを押すと消える。
 // データは data/accidents-amagasaki-2025.json（作り方と使うときの決まりは README「事故データ」）。
-// 利用の条件なので、点を出しているあいだは出典と「加工して作成」を必ず一緒に出す。消さないこと
+// 利用の条件なので、点を出しているあいだは、出典と「だれが加工したか」を地図のクレジットに必ず出す。消さないこと
 
 const ACCIDENT_FILE = "data/accidents-amagasaki-2025.json";
 
@@ -427,6 +427,7 @@ const ACCIDENT_FILE = "data/accidents-amagasaki-2025.json";
 map.createPane("accidents").style.zIndex = 350;
 const accidentRenderer = L.canvas({ pane: "accidents", tolerance: 4 }); // 点が多いので、まとめて描ける canvas を使う
 let accidentLayer = null; // 読み込んだ点（2回目からは読み直さない）
+let accidentCredit = ""; // 出典（地図の右下のクレジットに足す）
 
 function addAccidentToggle() {
   const AccidentControl = L.Control.extend({
@@ -435,35 +436,34 @@ function addAccidentToggle() {
     onAdd() {
       const box = L.DomUtil.create("div", "map-accident");
 
-      // 出典（点を出しているあいだだけ見せる）
-      const note = L.DomUtil.create("div", "map-accident-note", box);
-      note.hidden = true;
-
       const label = L.DomUtil.create("label", "map-accident-toggle", box);
       const checkbox = L.DomUtil.create("input", "map-accident-check", label);
       checkbox.type = "checkbox";
       const name = L.DomUtil.create("span", "", label);
       name.innerHTML = '事故データ<span class="map-accident-more">を表示</span>'; // スマホでは「を表示」を隠す（css/pages/index.css）
 
-      checkbox.addEventListener("change", async () => {
+      const update = async () => {
         if (!checkbox.checked) {
           accidentLayer.remove();
-          note.hidden = true;
-          mapList.classList.remove("is-short");
+          map.attributionControl.setPrefix(false);
           return;
         }
         checkbox.disabled = true; // 読み込みが終わるまで押せないようにする
-        const loaded = accidentLayer || (await loadAccidents(note));
+        const loaded = accidentLayer || (await loadAccidents());
         checkbox.disabled = false;
         if (!loaded) {
           checkbox.checked = false;
           showMapMessage(map, "事故データを読み込めませんでした。時間をおいて、もう一度お試しください。");
           return;
         }
-        note.hidden = false;
-        mapList.classList.add("is-short"); // スマホで出典が一覧の後ろに隠れないよう、一覧を短くする
         accidentLayer.addTo(map);
-      });
+        map.attributionControl.setPrefix(accidentCredit);
+      };
+      checkbox.addEventListener("change", update);
+
+      // 最初から出しておく
+      checkbox.checked = true;
+      update();
 
       L.DomEvent.disableClickPropagation(box);
       return box;
@@ -490,7 +490,7 @@ document.addEventListener("themechange", () => {
 });
 
 // 事故データを読み込んで、点と出典を用意する。読み込めたら true
-async function loadAccidents(note) {
+async function loadAccidents() {
   try {
     const response = await fetch(ACCIDENT_FILE);
     if (!response.ok) {
@@ -510,16 +510,14 @@ async function loadAccidents(note) {
       }).bindPopup(
         `<b>${accident.result}事故（${accident.type}）</b><br>` +
           `${data.year}年${accident.month}月 ${accident.hour}時台<br>` +
-          '<span class="map-accident-popup-note">警察庁のデータを加工。利用者の投稿ではありません</span>',
+          '<span class="map-accident-popup-note">警察庁の人身事故のデータを加工。利用者の投稿ではありません</span>',
         getPopupPadding()
       )
     );
 
-    note.innerHTML = `
-      <p><b>${data.year}年に尼崎市で起きた人身事故 ${points.length.toLocaleString()}件</b><br>
-      物損事故は入っていません。公開時点のデータです。</p>
-      <p>出典：<a href="${data.sourceUrl}" target="_blank" rel="noopener">警察庁ウェブサイト「${data.source}」</a>、<a href="${data.licenseUrl}" target="_blank" rel="noopener">PDL1.0</a>（${data.accessed.replaceAll("-", "/")}に利用）<br>
-      「${data.source}」（警察庁）を加工して、${data.processedBy}が作成</p>`;
+    accidentCredit =
+      `<span class="map-accident-credit">事故データの出典：<a href="${data.sourceUrl}" target="_blank" rel="noopener">警察庁ウェブサイト</a>、` +
+      `<a href="${data.licenseUrl}" target="_blank" rel="noopener">PDL1.0</a>（まもるーとが加工）</span>`;
 
     accidentLayer = L.layerGroup(points);
     return true;
