@@ -32,7 +32,7 @@ body[data-page="map"] .main {
 }
 
 .map-full .leaflet-bottom {
-  --map-bottom: 26px; /* 下のクレジット（OpenStreetMap）にかぶらない高さ */
+  --map-bottom: 26px; /* 下のクレジット（地図の出典）にかぶらない高さ */
   bottom: var(--map-bottom);
   display: flex;
   align-items: flex-end;
@@ -108,6 +108,16 @@ body[data-page="map"] .main {
 
 /* スマホ（下部ナビが出る幅）：左右とも2段にする */
 @media (max-width: 767px) {
+  .map-full .leaflet-bottom {
+    --map-bottom: 38px;
+  }
+
+  /* 下部ナビの「＋」が上にはみ出しているので、クレジットをその上に出す */
+  .map-full .leaflet-bottom .leaflet-control-attribution {
+    bottom: calc(12px - var(--map-bottom));
+    font-size: 11px;
+  }
+
   .map-full .leaflet-bottom.leaflet-left {
     flex-direction: column; /* 事故データを「危険度」の上に置く */
     align-items: flex-start;
