@@ -98,11 +98,11 @@ function addDangerPin(map, latitude, longitude, level) {
   }
 
   return L.circleMarker([latitude, longitude], {
-    radius: 9,
+    radius: 11,
     className: "map-pin", // ふちの色は css/style.css（ライトは白、ダークは黒）
-    weight: 2,
+    weight: 2.5,
     fillColor: danger.color,
-    fillOpacity: 0.95,
+    fillOpacity: 1,
     bubblingMouseEvents: false, // ピンを押しても「地図を押した」ことにしない
   }).addTo(map);
 }

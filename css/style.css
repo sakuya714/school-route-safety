@@ -31,7 +31,7 @@
   --color-danger-low: #5bae72;
 
   /* 地図に描く丸の色。ふちは地図の明るさに合わせ、ダークでは暗くする */
-  --color-accident: #7656d6; /* 事故データの点（紫。危険度の色・現在地の水色とまぎれない色） */
+  --color-accident: #a797dc; /* 事故データの点（投稿のピンが目立つよう、薄い紫） */
   --color-pin-border: #ffffff; /* 点とピンのふち */
 
   /* 文字 */
@@ -60,7 +60,7 @@
   --color-primary-light: rgba(124, 192, 240, 0.14);
   --color-border: #3c3b36;
   --color-hover: rgba(255, 255, 255, 0.05);
-  --color-accident: #a996f0;
+  --color-accident: #75689f;
   --color-pin-border: #1f1e1d;
 
   color-scheme: dark;

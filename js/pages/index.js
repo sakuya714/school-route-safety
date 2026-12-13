@@ -49,7 +49,7 @@ function showPosts(posts) {
     // 危険度「高」のピンには、波紋のように広がる輪を下に重ねて目立たせる（動きは css/pages/index.css）
     if (post.danger_level === "high") {
       L.circleMarker([post.latitude, post.longitude], {
-        radius: 9,
+        radius: 11, // ピンと同じ大きさから広がる
         stroke: false,
         fillColor: DANGER_LEVELS.high.color,
         fillOpacity: 0.5,
@@ -94,7 +94,7 @@ const postPopup = L.popup({
   className: "post-popup",
   minWidth: 320,
   maxWidth: 320,
-  offset: [0, -6],
+  offset: [0, -8],
   closeOnClick: false,
   closeOnEscapeKey: false,
 });
@@ -502,8 +502,8 @@ async function loadAccidents(note) {
       L.circleMarker([accident.lat, accident.lng], {
         renderer: accidentRenderer,
         pane: "accidents",
-        radius: 4.5,
-        weight: 1.5,
+        radius: 4, // 投稿のピンより目立たないよう、小さくする
+        weight: 1,
         fillOpacity: 1,
         ...getAccidentColors(),
         bubblingMouseEvents: false,
