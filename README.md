@@ -23,7 +23,7 @@
 
 ## 1. 最初にやること
 
-技術は **HTML / CSS / JavaScript だけ**（npm・ビルドなし）。ログイン・DB・画像は Supabase、地図は Leaflet + OpenStreetMap を `<script>` タグで読み込んで使う。開発コストは0円。
+技術は **HTML / CSS / JavaScript だけ**（npm・ビルドなし）。ログイン・DB・画像は Supabase、地図は Leaflet・MapLibre・OpenFreeMap（中身は OpenStreetMap のデータ）を `<script>` タグで読み込んで使う。開発コストは0円。
 
 1. リポジトリを手元にコピーする
 
@@ -94,7 +94,8 @@ js/
   config.js       Supabase の接続先（URL と Publishable key）
   supabase.js     Supabase への接続・ログイン状態の確認・ログアウト
   danger.js       危険度（高・中・低）の表示名と色
-  map.js          地図を出す・危険度のピンを立てる（Leaflet + OpenStreetMap）
+  map.js          地図を出す・危険度のピンを立てる（Leaflet。下に敷く地図は OpenFreeMap）
+  map-style.js    地図の見た目（道路や川の色、名前を出すもの。ライト／ダーク）
   post-detail.js  投稿1件の詳細の表示（マップのカード・投稿詳細・マイページで使う）
   post-view.js    投稿1件をまるごと出す（詳細・いいね・通報・編集・削除・場所の地図。投稿詳細・マイページで使う）
   post-card.js    投稿一覧の1件分のカード（マイページで使う）
@@ -156,14 +157,18 @@ docs/
 4. **2ページ以上で使う処理は共通にする。** 例：地図の表示（マップ・投稿・投稿詳細で使う）は `js/map.js`
 5. **色は `var(--color-text)` のように書く。** `#ffffff` などを直接書くと、ダークモードで色が変わらなくなる
 6. **ユーザーが書いた文字（タイトル・本文・表示名）は `textContent` で入れる。** `innerHTML` に直接入れると、悪意のある文字列でページを壊される
-7. **地図を使うページ（マップ・投稿・投稿編集・投稿詳細・マイページ）だけ、Leaflet と `js/map.js` を読み込む。** 地図の画像は OpenStreetMap で、登録・キーは不要（右下のクレジット表示が利用の条件なので消さない）
+7. **地図を使うページ（マップ・投稿・投稿編集・投稿詳細・マイページ）だけ、Leaflet・MapLibre と `js/map-style.js`・`js/map.js` を読み込む。** 地図を動かす・ピンを立てるのは Leaflet、下に敷く地図を描くのは MapLibre。地図のデータは OpenFreeMap から届き、登録・キーは不要（右下のクレジット表示が利用の条件なので消さない）。OpenFreeMap が使えないときは、自動で OpenStreetMap の画像の地図に替わる
 
    ```html
    <!-- <head> の css/style.css の上 -->
    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
 
    <!-- 末尾の js/nav.js の下（js/pages/〇〇.js より上） -->
    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+   <script src="js/map-style.js"></script>
    <script src="js/map.js"></script>
    ```
 
@@ -219,7 +224,7 @@ docs/
 - service_role key / secret key のコミット（`js/config.js` に書く Publishable key は公開用なのでOK）
 - Issue と関係ない大きな変更
 - 要件定義書にない機能の追加・勝手な仕様変更
-- 事故データの出典・OpenStreetMap のクレジットを消すこと（利用の条件）
+- 事故データの出典・地図のクレジット（OpenFreeMap・OpenMapTiles・OpenStreetMap）を消すこと（利用の条件）
 
 ## 9. AIに手伝ってもらうとき
 

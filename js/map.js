@@ -1,8 +1,10 @@
-// 地図を出す・危険度のピンを立てる共通の道具（Leaflet + OpenStreetMap）。
+// 地図を出す・危険度のピンを立てる共通の道具。
+// 地図を動かす・ピンを立てるのは Leaflet、下に敷く地図は OpenFreeMap（中身は OpenStreetMap のデータ）を MapLibre で描く。
+// 地図の色や出すものは js/map-style.js。
 // マップ・投稿（場所を選ぶ）・投稿詳細の3ページで使う。
 // （要件定義書「FR-05 地図表示」「18. 技術要件」）
 //
-// 使う前に、そのページのHTMLで Leaflet を読み込んでおく（書き方は README「5. ページの作り方」）。
+// 使う前に、そのページのHTMLで Leaflet・MapLibre・js/map-style.js を読み込んでおく（書き方は README「5. ページの作り方」）。
 //
 //   例）const map = createMap("map");                       // 尼崎市が中心の地図
 //       const map = createMap("map", { center: [34.73, 135.41], zoom: 16 });  // 場所と拡大率を指定
@@ -60,23 +62,85 @@ const StepWheelZoom = L.Handler.extend({
   },
 });
 
+// 下に敷く地図のクレジット。登録・キーは不要だが、表示するのが利用の条件なので消さないこと
+const OSM_LINK =
+  '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+const OPENFREEMAP_CREDIT =
+  '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ' +
+  '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> ' +
+  `Data from ${OSM_LINK}`;
+const MAP_LOAD_LIMIT = 10000; // これだけ待っても地図が出なければ、予備の地図にする（ミリ秒）
+
+// 下に敷く地図を出す。OpenFreeMap が使えないときは、OpenStreetMap の画像の地図に替える
+function addBaseMap(map) {
+  if (!canDrawVectorMap()) {
+    addImageMap(map);
+    return;
+  }
+
+  const layer = L.maplibreGL({
+    style: getMapStyle(document.documentElement.dataset.theme),
+    attributionControl: { customAttribution: OPENFREEMAP_CREDIT },
+  }).addTo(map);
+  const drawing = layer.getMaplibreMap();
+
+  // ライト／ダークを切り替えたら、その色で描き直す
+  const repaint = () => drawing.setStyle(getMapStyle(document.documentElement.dataset.theme));
+  document.addEventListener("themechange", repaint);
+
+  // 最初の地図が出るまでに失敗したら、予備の地図に替える
+  let isSettled = false;
+  const useImageMap = () => {
+    if (isSettled) return;
+    isSettled = true;
+    clearTimeout(timer);
+    console.warn("OpenFreeMap を読み込めないので、OpenStreetMap の地図を使います");
+    document.removeEventListener("themechange", repaint);
+    layer.remove();
+    addImageMap(map);
+  };
+  const timer = setTimeout(useImageMap, MAP_LOAD_LIMIT);
+  drawing.on("error", (event) => {
+    // 文字やアイコンだけの失敗なら、地図は見えるのでそのまま使う。
+    // MapLibre の処理の途中で消すとエラーになるので、終わってから替える
+    if (event.sourceId) setTimeout(useImageMap);
+  });
+  drawing.once("load", () => {
+    if (isSettled) return;
+    isSettled = true;
+    clearTimeout(timer);
+  });
+}
+
+// MapLibre が読み込めていて、ブラウザがそれで描けるか（WebGL という描画の仕組みを使う）
+function canDrawVectorMap() {
+  if (typeof maplibregl === "undefined" || !L.maplibreGL) return false;
+  const canvas = document.createElement("canvas");
+  return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+}
+
+// 予備の地図（OpenStreetMap が作った画像）。色は変えられないので、ダークでは css/style.css で反転させる
+function addImageMap(map) {
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: `&copy; ${OSM_LINK} contributors`,
+  }).addTo(map);
+}
+
 // 地図を出す。elementId は地図を入れる <div> の id。
 // 戻り値の map を addDangerPin などに渡して使う。
 function createMap(elementId, options = {}) {
   // 指・ホイールでの拡大縮小は、上の StepWheelZoom に入れ替える
-  const map = L.map(elementId, { scrollWheelZoom: false }).setView(
+  const map = L.map(elementId, { scrollWheelZoom: false, maxZoom: 19 }).setView(
     options.center || AMAGASAKI_CENTER,
     options.zoom || DEFAULT_ZOOM
   );
   map.scrollWheelZoom = new StepWheelZoom(map);
   map.scrollWheelZoom.enable();
 
-  // 地図の画像（OpenStreetMap）。登録・キーは不要。クレジット表示が利用の条件なので消さないこと
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  // 左に付く「Leaflet」の文字は任意なので省き、必要なクレジットがスマホの幅に収まるようにする
+  map.attributionControl.setPrefix(false);
+  addBaseMap(map);
 
   // PCのサイドバーを開け閉めして枠の大きさが変わったら、地図を描き直す
   // （これが無いと、広げた部分が灰色のまま残る）

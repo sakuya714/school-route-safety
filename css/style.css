@@ -562,8 +562,8 @@ a {
   stroke: var(--color-pin-border);
 }
 
-/* ダークモード：地図の画像だけ色を反転して暗くする（ピンの中の色は変えない） */
-:root[data-theme="dark"] .map .leaflet-tile-pane {
+/* ダークモード：予備の地図（OpenStreetMap の画像）だけ、色を反転して暗くする。ふだんの地図の色は js/map-style.js */
+:root[data-theme="dark"] .map .leaflet-tile-pane .leaflet-layer {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
 }
 
