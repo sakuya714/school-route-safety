@@ -45,7 +45,7 @@ function selectLocation(latlng) {
   } else {
     selectedPin = L.circleMarker(latlng, {
       radius: 11,
-      color: "#ffffff", // ふち（地図の上で目立たせる）
+      className: "map-pin", // ふちの色は css/style.css（ライトは白、ダークは黒）
       weight: 3,
       fillOpacity: 1,
     }).addTo(map);

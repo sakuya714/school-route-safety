@@ -50,7 +50,7 @@ function setLocation(latitude, longitude) {
   } else {
     marker = L.circleMarker(point, {
       radius: 11,
-      color: "#ffffff",
+      className: "map-pin", // ふちの色は css/style.css（ライトは白、ダークは黒）
       weight: 3,
       fillColor: getPinColor(form.elements["danger-level"].value),
       fillOpacity: 1,

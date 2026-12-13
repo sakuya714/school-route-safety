@@ -544,20 +544,20 @@ body[data-page="map"] .main {
   cursor: pointer;
 }
 
-/* 凡例と同じ丸いチェックボックス。オンは灰色（地図の点と同じ色）、オフは輪っかだけ */
+/* 凡例と同じ丸いチェックボックス。オンは紫（地図の点と同じ色）、オフは輪っかだけ */
 .map-accident-check {
   appearance: none;
   width: 16px;
   height: 16px;
   margin: 0;
-  border: 2px solid #6b7280;
+  border: 2px solid var(--color-accident);
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
 }
 
 .map-accident-check:checked {
-  background: #6b7280;
+  background: var(--color-accident);
 }
 
 .map-accident-note {
