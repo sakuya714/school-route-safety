@@ -30,6 +30,10 @@
   --color-danger-medium: #f4b942;
   --color-danger-low: #5bae72;
 
+  /* 地図に描く丸の色。ふちは地図の明るさに合わせ、ダークでは暗くする */
+  --color-accident: #7656d6; /* 事故データの点（紫。危険度の色・現在地の水色とまぎれない色） */
+  --color-pin-border: #ffffff; /* 点とピンのふち */
+
   /* 文字 */
   --font-body: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans",
     "Noto Sans JP", "Yu Gothic", sans-serif;
@@ -56,6 +60,8 @@
   --color-primary-light: rgba(124, 192, 240, 0.14);
   --color-border: #3c3b36;
   --color-hover: rgba(255, 255, 255, 0.05);
+  --color-accident: #a996f0;
+  --color-pin-border: #1f1e1d;
 
   color-scheme: dark;
 }
@@ -551,7 +557,12 @@ a {
   line-height: 1.5;
 }
 
-/* ダークモード：地図の画像だけ色を反転して暗くする（ピンの色は変えない） */
+/* 地図のピンのふち。JSの className: "map-pin" で付く */
+.map-pin {
+  stroke: var(--color-pin-border);
+}
+
+/* ダークモード：地図の画像だけ色を反転して暗くする（ピンの中の色は変えない） */
 :root[data-theme="dark"] .map .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
 }

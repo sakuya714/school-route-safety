@@ -99,7 +99,7 @@ function addDangerPin(map, latitude, longitude, level) {
 
   return L.circleMarker([latitude, longitude], {
     radius: 9,
-    color: "#ffffff", // ふち（地図の上で目立たせる）
+    className: "map-pin", // ふちの色は css/style.css（ライトは白、ダークは黒）
     weight: 2,
     fillColor: danger.color,
     fillOpacity: 0.95,
@@ -163,7 +163,7 @@ function addLocateButton(map) {
             .trim();
           locationMarker = L.circleMarker(here, {
             radius: 8,
-            color: "#ffffff",
+            color: "#ffffff", // 点やピンにまぎれず見つけやすいよう、ダークでも白いふちにする
             weight: 3,
             fillColor: color,
             fillOpacity: 1,

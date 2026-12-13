@@ -33,6 +33,7 @@ function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   saveSetting("theme", theme);
   showSelectedThemeButton();
+  document.dispatchEvent(new Event("themechange")); // CSSだけでは色が変わらないもの（事故データの点）に知らせる
 }
 
 // テーマ切替ボタン（<button data-theme-set="light"> など）の、いま選ばれている方を濃くする

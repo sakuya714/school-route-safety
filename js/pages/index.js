@@ -417,7 +417,7 @@ const visibleWidth = map.getSize().x - (isNarrowMap() ? 0 : LIST_SPACE);
 showAtVisibleCenter(FIRST_CENTER, visibleWidth < 600 ? DEFAULT_ZOOM : DEFAULT_ZOOM + 1);
 
 // --- 警察庁の事故データ（Issue #40、FR-14） ---
-// 尼崎市で2025年に起きた人身事故の場所を、小さい灰色の点で重ねる。最初は出さず、ボタンを押したときだけ出す。
+// 尼崎市で2025年に起きた人身事故の場所を、小さい紫の点で重ねる。最初は出さず、ボタンを押したときだけ出す。
 // データは data/accidents-amagasaki-2025.json（作り方と使うときの決まりは README「事故データ」）。
 // 利用の条件なので、点を出しているあいだは出典と「加工して作成」を必ず一緒に出す。消さないこと
 
@@ -473,6 +473,22 @@ function addAccidentToggle() {
   map.addControl(new AccidentControl());
 }
 
+// 点の色。いまのテーマの色を css/style.css から取る
+function getAccidentColors() {
+  const style = getComputedStyle(document.documentElement);
+  return {
+    color: style.getPropertyValue("--color-pin-border").trim(), // ふち
+    fillColor: style.getPropertyValue("--color-accident").trim(),
+  };
+}
+
+// 点は canvas に描いていてCSSが届かないので、テーマを切り替えたら塗り直す
+document.addEventListener("themechange", () => {
+  if (accidentLayer) {
+    accidentLayer.eachLayer((point) => point.setStyle(getAccidentColors()));
+  }
+});
+
 // 事故データを読み込んで、点と出典を用意する。読み込めたら true
 async function loadAccidents(note) {
   try {
@@ -486,11 +502,10 @@ async function loadAccidents(note) {
       L.circleMarker([accident.lat, accident.lng], {
         renderer: accidentRenderer,
         pane: "accidents",
-        radius: 4,
-        color: "#ffffff",
-        weight: 1,
-        fillColor: "#6b7280", // 灰色（危険度の赤・黄・緑、現在地の水色とまぎれない色）
-        fillOpacity: 0.85,
+        radius: 4.5,
+        weight: 1.5,
+        fillOpacity: 1,
+        ...getAccidentColors(),
         bubblingMouseEvents: false,
       }).bindPopup(
         `<b>${accident.result}事故（${accident.type}）</b><br>` +
