@@ -50,10 +50,22 @@ const MAP_COLORS = {
   },
 };
 
-// 拡大したときに名前を出すもの（コンビニ・駐車場などは、多すぎて見にくくなるので出さない）
+// データの種類（class）が names のどれかに当てはまるもの、という条件を作る
+const isMapClass = (...names) => ["in", ["get", "class"], ["literal", names]];
+
+// 拡大したときに名前を出すもの。投稿のピンが埋もれないよう、拡大するほど少しずつ増やす
+// （コンビニ・駐車場などは、多すぎて見にくくなるので出さない）
 const MAP_PLACES = [
-  "school", "college", "park", "playground", "hospital", "library",
-  "police", "post", "town_hall", "place_of_worship", "grocery",
+  "step",
+  ["zoom"],
+  ["any", isMapClass("school", "college"), ["==", ["get", "subclass"], "hospital"]], // 学校と大きい病院だけ
+  15,
+  isMapClass("school", "college", "hospital", "park", "playground", "library", "police", "grocery"),
+  16,
+  isMapClass(
+    "school", "college", "hospital", "park", "playground", "library", "police", "grocery",
+    "post", "town_hall", "place_of_worship"
+  ),
 ];
 
 // 名前は日本語を優先する
@@ -66,7 +78,6 @@ function getMapStyle(theme) {
 
   // 拡大するほど太くなる線の太さ。widths は [拡大率, 太さ, 拡大率, 太さ, …]
   const getWidth = (...widths) => ["interpolate", ["exponential", 1.2], ["zoom"], ...widths];
-  const isClass = (...names) => ["in", ["get", "class"], ["literal", names]];
 
   const area = (id, data, color, filter = true) => ({
     id,
@@ -98,14 +109,14 @@ function getMapStyle(theme) {
 
   const isAboveGround = ["!=", ["get", "brunnel"], "tunnel"]; // 地下の線路・川を除く
   const isRamp = ["==", ["get", "ramp"], 1]; // 高速道路などの出入口
-  const path = isClass("path", "pedestrian");
-  const alley = isClass("service", "track");
-  const street = isClass("minor");
-  const middle = ["all", isClass("secondary", "tertiary"), ["!", isRamp]];
-  const main = ["all", isClass("primary", "trunk"), ["!", isRamp]];
-  const ramp = ["all", isClass("primary", "trunk", "secondary", "tertiary"), isRamp];
-  const highwayRamp = ["all", isClass("motorway"), isRamp];
-  const highway = ["all", isClass("motorway"), ["!", isRamp]];
+  const path = isMapClass("path", "pedestrian");
+  const alley = isMapClass("service", "track");
+  const street = isMapClass("minor");
+  const middle = ["all", isMapClass("secondary", "tertiary"), ["!", isRamp]];
+  const main = ["all", isMapClass("primary", "trunk"), ["!", isRamp]];
+  const ramp = ["all", isMapClass("primary", "trunk", "secondary", "tertiary"), isRamp];
+  const highwayRamp = ["all", isMapClass("motorway"), isRamp];
+  const highway = ["all", isMapClass("motorway"), ["!", isRamp]];
 
   return {
     version: 8,
@@ -115,7 +126,7 @@ function getMapStyle(theme) {
     layers: [
       // 地面・緑・水・建物
       { id: "land", type: "background", paint: { "background-color": colors.land } },
-      area("green", "landcover", colors.park, isClass("wood", "grass")),
+      area("green", "landcover", colors.park, isMapClass("wood", "grass")),
       area("park", "park", colors.park),
       line("stream", "waterway", colors.water, getWidth(11, 0.5, 20, 6), isAboveGround),
       area("water", "water", colors.water, isAboveGround),
@@ -149,17 +160,17 @@ function getMapStyle(theme) {
       line("main", "transportation", colors.mainRoad, getWidth(5, 0, 7, 1, 20, 18), main),
 
       // 線路と高速道路（高架が多いので、ほかの道路より上）
-      line("rail", "transportation", colors.rail, getWidth(12, 0.8, 15, 1.2, 20, 2.5), ["all", isClass("rail", "transit"), isAboveGround]),
+      line("rail", "transportation", colors.rail, getWidth(12, 0.8, 15, 1.2, 20, 2.5), ["all", isMapClass("rail", "transit"), isAboveGround]),
       line("highway-ramp-edge", "transportation", colors.highwayEdge, getWidth(12, 1, 13, 3, 14, 4, 20, 15), highwayRamp),
       line("highway-edge", "transportation", colors.highwayEdge, getWidth(5, 0.4, 7, 1.75, 20, 22), highway),
       line("highway-ramp", "transportation", colors.highway, getWidth(12.5, 0, 13, 1.5, 14, 2.5, 20, 11.5), highwayRamp),
       line("highway", "transportation", colors.highway, getWidth(5, 0, 7, 1, 20, 18), highway),
 
       // 名前（重なって入りきらないときは、下に書いたものを優先して残す）
-      text("street-name", "transportation_name", colors.roadName, isClass("minor", "service", "track"), 15, {
+      text("street-name", "transportation_name", colors.roadName, isMapClass("minor", "service", "track"), 15, {
         "symbol-placement": "line",
       }),
-      text("road-name", "transportation_name", colors.roadName, isClass("primary", "secondary", "tertiary", "trunk"), 12.2, {
+      text("road-name", "transportation_name", colors.roadName, isMapClass("primary", "secondary", "tertiary", "trunk"), 12.2, {
         "symbol-placement": "line",
       }),
       text("river-name", "waterway", colors.waterName, true, 11, {
@@ -167,16 +178,18 @@ function getMapStyle(theme) {
         "text-size": 13,
         "text-letter-spacing": 0.2,
       }),
-      text("town-name", "place", colors.cityName, isClass("suburb", "quarter", "neighbourhood"), 12, { "text-size": 11 }),
+      text("town-name", "place", colors.cityName, isMapClass("suburb", "quarter", "neighbourhood"), 12, { "text-size": 11 }),
       {
-        ...text("place-name", "poi", colors.roadName, isClass(...MAP_PLACES), 14, {
+        ...text("place-name", "poi", colors.roadName, ["all", ["has", "name"], MAP_PLACES], 14, {
           "icon-image": ["get", "class"],
+          "icon-size": 0.8,
           "text-size": 11,
           "text-anchor": "top",
           "text-offset": [0, 0.6],
           "text-max-width": 9,
         }),
         paint: {
+          "icon-opacity": theme === "dark" ? 0.55 : 0.8, // アイコンの白い丸がピンより目立たないようにする
           "text-color": [
             "match",
             ["get", "class"],
@@ -189,7 +202,7 @@ function getMapStyle(theme) {
           "text-halo-width": 1.4,
         },
       },
-      text("city-name", "place", colors.cityName, isClass("city", "town", "village"), 3, { "text-size": 15 }),
+      text("city-name", "place", colors.cityName, isMapClass("city", "town", "village"), 3, { "text-size": 15 }),
       text("station-name", "poi", colors.stationName, ["in", ["get", "subclass"], ["literal", ["station", "halt"]]], 11, {
         // データの駅名には「駅」が付いていないものが多いので、付ける
         "text-field": ["case", ["==", ["slice", MAP_NAME, -1], "駅"], MAP_NAME, ["concat", MAP_NAME, "駅"]],
